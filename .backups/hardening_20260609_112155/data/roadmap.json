@@ -1,0 +1,101 @@
+[
+  {
+    "phase": "Fase 0 — Validación técnica",
+    "goal": "Confirmar qué capacidades reales existen antes de prometer integración profunda.",
+    "items": [
+      "validar APIs reales de Cursor",
+      "validar Plan Mode, CLI, headless o Cloud Agents si aplica",
+      "validar analytics/usage disponible",
+      "validar si existe granularidad útil por usuario, modelo o run",
+      "validar BYOK/gateway y sus límites",
+      "validar automatización con GitHub API",
+      "validar si se puede exportar/importar sesión o solo generar artefactos externos",
+      "validar si se pueden obtener logs o usage exportable"
+    ],
+    "success_criteria": [
+      "separar capacidades confirmadas de supuestos",
+      "definir qué queda en integración real y qué queda en fallback",
+      "confirmar si el coste empieza como estimated o puede ser runtime_measured"
+    ],
+    "main_risk": "Descubrir que Cursor no expone capacidades suficientes para automatizar todo lo deseado.",
+    "mitigation": "Mantener el diseño basado en estado reconstruible, GitHub y modos degradados."
+  },
+  {
+    "phase": "Fase 1 — Diseño operativo",
+    "goal": "Definir el modelo de trabajo antes de construir plataforma.",
+    "items": [
+      "modelo de datos común",
+      "estructura .agent-workspace",
+      "formato de plan",
+      "formato de run record",
+      "formato de context snapshot",
+      "plantillas base",
+      "niveles de autonomía",
+      "perfiles de governance",
+      "política de coste y budgets",
+      "workflow de aprobación",
+      "estrategia de drift y merge",
+      "lifecycle de templates y skills",
+      "modos degradados"
+    ],
+    "success_criteria": [
+      "el flujo puede explicarse de extremo a extremo",
+      "cada artefacto tiene propietario y ubicación",
+      "se sabe qué va en GitHub y qué va en DB",
+      "se sabe qué automatizar y qué escalar a humano"
+    ],
+    "main_risk": "Diseñar demasiado proceso y generar overhead.",
+    "mitigation": "Aplicar governance adaptable por riesgo."
+  },
+  {
+    "phase": "Fase 2 — Piloto controlado",
+    "goal": "Probar la tesis con alcance limitado, sin venderlo como producto final.",
+    "items": [
+      "una plantilla representativa",
+      "un proyecto piloto",
+      "plans versionados",
+      "run records",
+      "context discovery básico",
+      "coste estimated",
+      "detección básica de solape",
+      "flujo issue -> plan -> branch -> PR",
+      "checklist manual de drift",
+      "revisión de overhead real"
+    ],
+    "success_criteria": [
+      "se puede hacer handoff entre desarrolladores usando run records",
+      "se puede reconstruir una ejecución sin leer el chat original",
+      "se puede atribuir coste aunque sea estimated",
+      "se detectan desviaciones de scope básicas",
+      "el equipo no percibe overhead excesivo en tareas simples"
+    ],
+    "main_risk": "El piloto se vuelva demasiado manual o demasiado pesado.",
+    "mitigation": "Limitar alcance y medir fricción real."
+  },
+  {
+    "phase": "Fase 3 — Plataforma interna",
+    "goal": "Convertir el proceso validado en plataforma interna escalable.",
+    "items": [
+      "Annorak Portal",
+      "dashboards",
+      "Token Ledger persistente",
+      "Budget Guard",
+      "context builders avanzados",
+      "Integration Assistant",
+      "comparativa de proveedores/modelos",
+      "feedback loop de templates/skills",
+      "métricas de eficacia",
+      "alertas de drift y coste",
+      "cola de integración por riesgo"
+    ],
+    "success_criteria": [
+      "coste visible por proyecto/tarea/persona/agente",
+      "plantillas mejoran a partir de métricas",
+      "drift y solapes son visibles antes del merge",
+      "la governance se adapta por riesgo",
+      "existen modos degradados documentados"
+    ],
+    "main_risk": "Complejidad operacional de la plataforma.",
+    "mitigation": "Mantener el núcleo simple y activar controles avanzados solo donde el riesgo lo justifique."
+  }
+]

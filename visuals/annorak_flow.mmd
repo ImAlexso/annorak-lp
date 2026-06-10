@@ -1,0 +1,26 @@
+flowchart LR
+
+    A["Issue / Task"] --> B["Context Discovery"]
+    B --> C["Plan"]
+    C --> D["Aprobación según riesgo"]
+    D --> E["Branch / Worktree / Runtime"]
+    E --> F["Agent Run"]
+    F --> G["Run Record mínimo"]
+    G --> H["PR"]
+    H --> I["CI / Tests / Checks"]
+    I --> J["Integration Risk Score"]
+    J --> K["Review humana"]
+    K --> L["Merge"]
+    L --> M["Token Ledger + Budget Guard"]
+    M --> N["Monthly Cost Closing"]
+
+    F --> O["Observed Mode"]
+    F --> P["Orchestrated Mode"]
+
+    O --> O1["Sin headless/usage granular"]
+    P --> P1["Con run IDs/logs/usage suficiente"]
+
+    classDef main fill:#dbeafe,stroke:#1d4ed8,stroke-width:1px,color:#111827;
+    classDef mode fill:#fef3c7,stroke:#d97706,stroke-width:1px,color:#111827;
+    class A,B,C,D,E,F,G,H,I,J,K,L,M,N main;
+    class O,P,O1,P1 mode;

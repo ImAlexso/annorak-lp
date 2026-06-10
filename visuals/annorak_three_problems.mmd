@@ -1,0 +1,29 @@
+flowchart TB
+
+    A["Lo que pide Annorak"]:::title
+
+    A --> B["1. Crear proyectos desde plantillas"]
+    A --> C["2. Coordinar varios agentes y developers"]
+    A --> D["3. Atribuir coste por tokens"]
+
+    B --> B1["Template Registry"]
+    B --> B2["Templates-as-Code"]
+    B --> B3["Rules / Skills / Docs / GitHub config"]
+
+    C --> C1["Plan-first"]
+    C --> C2["Run record mínimo"]
+    C --> C3["Drift policy"]
+    C --> C4["Integration Queue"]
+    C --> C5["Observed / Orchestrated"]
+
+    D --> D1["Token Ledger"]
+    D --> D2["Budget Guard"]
+    D --> D3["confidence_level"]
+    D --> D4["Monthly Cost Closing"]
+
+    classDef title fill:#1f2937,color:#ffffff,stroke:#111827,stroke-width:2px;
+    classDef block fill:#dbeafe,stroke:#1d4ed8,stroke-width:1px,color:#111827;
+    classDef sub fill:#ecfccb,stroke:#65a30d,stroke-width:1px,color:#111827;
+
+    class B,C,D block;
+    class B1,B2,B3,C1,C2,C3,C4,C5,D1,D2,D3,D4 sub;

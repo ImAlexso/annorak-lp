@@ -1,0 +1,424 @@
+{
+  "project_name": "Annorak Agent Governance Platform",
+  "purpose": "Diseñar una capa de gobierno empresarial sobre Cursor y GitHub para escalar el uso de agentes de IA en proyectos grandes, colaborativos y con coste por tokens atribuible.",
+  "core_thesis": "No construyo mejores agentes; construyo el sistema que permite que muchos agentes trabajen con muchas personas sin perder contexto, control, trazabilidad ni coste.",
+  "technical_thesis": "No porto la memoria interna del agente: hago su trabajo reconstruible, auditable y atribuible a una tarea, un proyecto y un coste.",
+  "final_pitch": "No vendo autonomía total. Vendo control operativo sobre la autonomía: planes, contexto explícito, límites de alcance, validación, rollback, trazabilidad y coste con nivel de confianza.",
+  "problem_reading": {
+    "summary": "Los tres problemas del enunciado no son sistemas aislados. Forman parte de una misma plataforma interna de Agent Governance.",
+    "chain": [
+      "template",
+      "project",
+      "task",
+      "plan",
+      "agent_run",
+      "diff_pr",
+      "tests",
+      "cost"
+    ],
+    "business_problem": "Pasar de uso individual de agentes a una operación empresarial gobernada, auditable y medible."
+  },
+  "architecture": {
+    "cursor_role": "Runtime inicial donde los agentes ejecutan trabajo.",
+    "github_role": "Fuente de verdad del código y del conocimiento versionable.",
+    "orchestrator_role": "Coordina plantillas, tareas, planes, permisos, solapes, drift, integración, budgets y costes.",
+    "database_role": "Guarda estado operativo, telemetría, ejecuciones, métricas, locks, budgets y costes normalizados."
+  },
+  "components": [
+    {
+      "name": "Annorak Portal",
+      "purpose": "Interfaz interna para crear proyectos, revisar planes, aprobar ejecuciones, consultar riesgos, costes y estado de integración."
+    },
+    {
+      "name": "Orchestrator Core",
+      "purpose": "Coordina plantillas, tareas, planes, permisos, solapes, drift, integración, budgets y audit trail."
+    },
+    {
+      "name": "Template Registry",
+      "purpose": "Repositorio de plantillas versionadas con scaffold, rules, skills, docs y configuración GitHub."
+    },
+    {
+      "name": "Project Agent Workspace",
+      "purpose": "Espacio en el repo para guardar estado reconstruible: contexto, repo-map, planes, run records, decisiones y políticas de riesgo."
+    },
+    {
+      "name": "GitHub Adapter",
+      "purpose": "Opera sobre GitHub: repos, issues, branches, PRs, diffs, checks, branch protection y CODEOWNERS."
+    },
+    {
+      "name": "Agent Runtime Adapter",
+      "purpose": "Abstrae Cursor u otros runtimes futuros para evitar dependencia directa de una herramienta concreta."
+    },
+    {
+      "name": "LLM Usage Adapter",
+      "purpose": "Normaliza estimaciones, analytics, billing, logs o gateway/proxy."
+    },
+    {
+      "name": "Token Ledger",
+      "purpose": "Registra coste por proyecto, tarea, persona, agente, proveedor y modelo con nivel de confianza."
+    },
+    {
+      "name": "Budget Guard",
+      "purpose": "Controla consumo mediante presupuestos, alertas, límites y escalado humano."
+    },
+    {
+      "name": "Integration Assistant",
+      "purpose": "Detecta solapes, analiza PRs concurrentes, propone orden de merge y escala conflictos críticos a humanos."
+    }
+  ],
+  "design_principles": [
+    {
+      "principle": "Cursor es runtime, no fuente de verdad",
+      "reason": "Evita que la plataforma dependa totalmente de APIs, sesiones o telemetría internas de Cursor."
+    },
+    {
+      "principle": "GitHub guarda conocimiento versionable",
+      "reason": "Código, planes, decisions, rules, skills, PRs y diffs deben tener historial y revisión."
+    },
+    {
+      "principle": "La base de datos guarda estado operativo",
+      "reason": "Costes, locks, budgets, métricas y estados vivos requieren consultas y dashboards."
+    },
+    {
+      "principle": "No se asume memoria interna portable",
+      "reason": "La continuidad se basa en estado reconstruible, no en exportar el chat o memoria privada del agente."
+    },
+    {
+      "principle": "Plan-first workflow",
+      "reason": "El agente declara intención, contexto, riesgos y archivos antes de impactar el código."
+    },
+    {
+      "principle": "Governance por riesgo",
+      "reason": "No se debe aplicar la misma burocracia a documentación que a auth, seguridad o infraestructura."
+    },
+    {
+      "principle": "Coste con confidence_level",
+      "reason": "No se promete precisión perfecta si Cursor o el proveedor no dan granularidad por tarea."
+    },
+    {
+      "principle": "Degraded operation",
+      "reason": "Si falla una integración, se pierde automatización pero no el proceso ni la trazabilidad mínima."
+    }
+  ],
+  "template_registry": {
+    "goal": "Arrancar proyectos desde plantillas versionadas que reutilizan código y conocimiento operativo.",
+    "template_contents": [
+      "template.yaml",
+      "scaffold",
+      "rules",
+      "skills",
+      "docs",
+      "github-config",
+      "project-context inicial",
+      "repo-map inicial o generable"
+    ],
+    "flow": [
+      "seleccionar plantilla",
+      "rellenar cliente/proyecto/stack",
+      "generar scaffold",
+      "crear repo GitHub",
+      "aplicar branch protection, PR templates y CODEOWNERS",
+      "cargar rules, skills y project-context",
+      "crear issues iniciales",
+      "proyecto listo"
+    ],
+    "discarded_alternatives": [
+      {
+        "alternative": "Copiar proyectos anteriores manualmente",
+        "why_discarded": "Rápido, pero inconsistente, poco auditable y arrastra decisiones antiguas."
+      },
+      {
+        "alternative": "Crear repos vacíos y dejar que el agente infiera todo",
+        "why_discarded": "Aumenta tokens, riesgo y redescubrimiento de conocimiento repetible."
+      },
+      {
+        "alternative": "Guardar rules/skills fuera del repo",
+        "why_discarded": "Peor versionado, peor handoff y más dependencia externa."
+      }
+    ],
+    "risks": [
+      "plantillas obsoletas",
+      "repo-map desactualizado",
+      "skills que ya no reflejan buenas prácticas"
+    ],
+    "mitigations": [
+      "versionado semántico",
+      "estados experimental/validated/deprecated",
+      "owners por plantilla",
+      "validación en CI",
+      "drift detection",
+      "métricas por plantilla"
+    ]
+  },
+  "project_agent_workspace": {
+    "goal": "Guardar estado reconstruible del trabajo del agente dentro del proyecto.",
+    "path": ".agent-workspace/",
+    "contents": [
+      "project-context.md",
+      "repo-map.json",
+      "plans/",
+      "run-records/",
+      "decisions/",
+      "sessions-summary/",
+      "risk-policies/",
+      "integration-notes/"
+    ],
+    "reconstructible_state": [
+      "task_id",
+      "plan aprobado",
+      "base_commit",
+      "contexto usado",
+      "archivos o módulos previstos",
+      "archivos realmente tocados",
+      "decisiones tomadas",
+      "comandos ejecutados",
+      "tests ejecutados",
+      "errores encontrados",
+      "riesgos pendientes",
+      "siguiente paso recomendado",
+      "coste asociado",
+      "enlace a PR, diff y checks"
+    ],
+    "explicit_limit": "No se promete portar la memoria interna del agente."
+  },
+  "workflow": {
+    "name": "Plan-first workflow",
+    "steps": [
+      "issue/tarea",
+      "context discovery",
+      "plan generado",
+      "revisión/aprobación humana",
+      "branch por tarea",
+      "ejecución con agente",
+      "run record",
+      "PR",
+      "CI/tests",
+      "review",
+      "merge"
+    ],
+    "agent_declares_before_execution": [
+      "objetivo",
+      "contexto usado",
+      "paths previstos",
+      "riesgos",
+      "estrategia",
+      "tests esperados",
+      "supuestos",
+      "información faltante",
+      "nivel de confianza"
+    ]
+  },
+  "autonomy_levels": [
+    {
+      "level": 0,
+      "name": "Solo lectura",
+      "permissions": "Analizar, resumir y explicar."
+    },
+    {
+      "level": 1,
+      "name": "Propuesta",
+      "permissions": "Generar plan, sin tocar código."
+    },
+    {
+      "level": 2,
+      "name": "Branch aislada",
+      "permissions": "Modificar código solo en rama de tarea."
+    },
+    {
+      "level": 3,
+      "name": "Ejecución controlada",
+      "permissions": "Ejecutar tests/checks y abrir PR."
+    },
+    {
+      "level": 4,
+      "name": "Zonas críticas",
+      "permissions": "Requiere humano para auth, seguridad, datos, permisos, infra, costes e integraciones críticas."
+    }
+  ],
+  "context_discovery": {
+    "code_strategy": "Recuperación determinista y análisis estructural.",
+    "text_strategy": "RAG como apoyo para conocimiento textual e histórico.",
+    "sources": [
+      "project-context.md",
+      "repo-map.json",
+      "rules/skills relevantes",
+      "rutas y símbolos",
+      "grep/ripgrep",
+      "imports/dependencias",
+      "tests relacionados",
+      "CODEOWNERS",
+      "PRs recientes",
+      "ADRs/decisions",
+      "documentación histórica vía RAG"
+    ],
+    "key_phrase": "Para código priorizo recuperación determinista y análisis estructural; para conocimiento textual uso RAG como apoyo."
+  },
+  "drift_and_conflict_control": {
+    "positioning": "No elimina conflictos. Los detecta antes y los gestiona mejor.",
+    "prevention": [
+      "plan declara paths/módulos previstos",
+      "base_commit obligatorio",
+      "detección de solape con tareas activas",
+      "locks lógicos con TTL",
+      "warning si hay PRs concurrentes en módulos cercanos"
+    ],
+    "detection": [
+      "comparar main contra base_commit",
+      "detectar drift en módulos afectados",
+      "planned_files vs touched_files",
+      "linters",
+      "static analysis",
+      "tests afectados",
+      "revisión de imports/dependencias",
+      "detectar refactors no declarados",
+      "detectar cambios cross-cutting"
+    ],
+    "resolution": [
+      "Integration Assistant revisa PRs solapadas",
+      "compara diffs y run records",
+      "propone orden de merge",
+      "recomienda rebase o replan",
+      "escala a humano en zonas críticas"
+    ],
+    "explicit_limit": "El Integration Assistant no resuelve mágicamente conflictos semánticos complejos."
+  },
+  "token_ledger": {
+    "goal": "Atribuir coste por proyecto, tarea, persona, agente, proveedor y modelo.",
+    "fields": [
+      "project_id",
+      "task_id",
+      "user_id",
+      "agent_id",
+      "provider",
+      "model",
+      "input_tokens",
+      "output_tokens",
+      "cached_tokens",
+      "estimated_cost",
+      "timestamp",
+      "confidence_level"
+    ],
+    "confidence_levels": [
+      "estimated",
+      "billing_correlated",
+      "runtime_measured",
+      "gateway_measured"
+    ],
+    "capture_levels": [
+      {
+        "level": 1,
+        "name": "Estimación + metadata obligatoria",
+        "description": "Se etiqueta cada ejecución con project_id, task_id y agent_run_id. Si no hay usage fino, se estima por usuario/modelo/periodo/logs."
+      },
+      {
+        "level": 2,
+        "name": "Analytics/Billing",
+        "description": "Si Cursor Enterprise/API o el proveedor exponen usage útil, se ingiere y se cruza con proyecto/tarea."
+      },
+      {
+        "level": 3,
+        "name": "Gateway/proxy BYOK",
+        "description": "Si es viable y necesario, las llamadas pasan por gateway interno que mide tokens, aplica budgets y reenvía al proveedor."
+      }
+    ]
+  },
+  "budget_guard": {
+    "policies": [
+      "budget por proyecto",
+      "budget por tarea",
+      "alerta al 70%",
+      "aprobación extra al 90%",
+      "bloqueo/corte al 100% o escalado humano",
+      "política de modelos según tarea/riesgo",
+      "límite de reintentos",
+      "límite de contexto"
+    ],
+    "idea": "El coste no solo se mide; condiciona ejecución."
+  },
+  "degraded_operation": [
+    {
+      "mode": "Degraded Agent Mode",
+      "trigger": "Cursor o runtime no disponible.",
+      "response": "Trabajo manual con run record mínimo obligatorio."
+    },
+    {
+      "mode": "Degraded Cost Mode",
+      "trigger": "No hay usage granular.",
+      "response": "Coste estimated con confidence bajo."
+    },
+    {
+      "mode": "Degraded Integration Mode",
+      "trigger": "Integration Assistant no disponible.",
+      "response": "Checklist manual de solape/drift y reviewer humano."
+    },
+    {
+      "mode": "Degraded GitHub API Mode",
+      "trigger": "GitHub API no disponible.",
+      "response": "Proceso manual siguiendo plantilla y registro de incidente."
+    }
+  ],
+  "audit_trail": [
+    "issue",
+    "plan",
+    "aprobación",
+    "ejecución",
+    "run record",
+    "diff",
+    "tests",
+    "coste",
+    "PR",
+    "merge"
+  ],
+  "what_i_do_not_promise": [
+    "agentes autónomos perfectos",
+    "memoria interna portable",
+    "coste exacto desde el primer día",
+    "resolución automática de conflictos semánticos",
+    "integración perfecta con Cursor sin validación",
+    "mejora automática de plantillas sin ownership humano"
+  ],
+  "what_i_do_propose": [
+    "contexto explícito",
+    "planes aprobables",
+    "run records",
+    "audit trail",
+    "drift detection",
+    "fallback manual",
+    "rollback",
+    "coste con confidence_level",
+    "governance por riesgo",
+    "feedback loop para mejorar plantillas y skills",
+    "budget guard",
+    "control operativo sobre autonomía"
+  ],
+  "operational_hardening": {
+    "github_policy": ".agent-workspace is pointers-only: plans, decisions, risk policies and pointers. Raw run records, sessions, snapshots, telemetry and cost live in DB/Object Store.",
+    "consistency_model": "GitHub webhooks persisted through inbox pattern, idempotent processing, periodic reconciliation, fallback polling and replay from event log.",
+    "runtime_modes": [
+      "orchestrated",
+      "observed"
+    ],
+    "run_record_minimum": [
+      "run_id",
+      "task_id",
+      "user_id",
+      "agent_profile_id",
+      "runtime_id",
+      "model_id",
+      "provider_id",
+      "repo",
+      "base_sha",
+      "started_at",
+      "status",
+      "mode",
+      "plan_ref"
+    ],
+    "cost_types": [
+      "macro",
+      "estimated",
+      "imputed",
+      "measured"
+    ],
+    "integration_risk_score": "Weighted score using blast radius, critical paths, drift, dependencies, test coverage delta and agent confidence."
+  }
+}

@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Lectura guiada — Annorak</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="lectura-guiada.css">
+</head>
+<body>
+  <header>
+    <div class="inner">
+      <h1>Lectura guiada Annorak</h1>
+      <p>Guion largo para leer de principio a fin y entender la propuesta sin saltar entre tarjetas.</p>
+      <div class="toolbar">
+        <button onclick="window.print()" class="primary">Imprimir / Guardar PDF</button>
+        <button onclick="document.body.style.fontSize='110%'">Texto +</button>
+        <button onclick="document.body.style.fontSize='100%'">Reset</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside>
+      <h3>Índice</h3>
+      <a href="#top">Inicio</a>
+      <a href="#0-idea-general">0. Idea general</a>
+<a href="#1-qué-pide-realmente-la-prueba">1. Qué pide realmente la prueba</a>
+<a href="#2-tesis-de-la-propuesta">2. Tesis de la propuesta</a>
+<a href="#3-concepto-clave-runtime-modelo-y-proveedor">3. Concepto clave: runtime, modelo y proveedor</a>
+<a href="#4-problema-1-arranque-automatizado-de-proyectos">4. Problema 1: arranque automatizado de proyectos</a>
+<a href="#5-por-qué-las-plantillas-no-son-un-añadido-gratuito">5. Por qué las plantillas no son un añadido gratuito</a>
+<a href="#6-problema-2-colaboración-multiagente">6. Problema 2: colaboración multiagente</a>
+<a href="#7-niveles-de-autonomía">7. Niveles de autonomía</a>
+<a href="#8-context-discovery">8. Context Discovery</a>
+<a href="#9-project-agent-workspace">9. Project Agent Workspace</a>
+<a href="#10-run-record-qué-es-y-dónde-vive">10. Run record: qué es y dónde vive</a>
+<a href="#11-estado-reconstruible-vs-memoria-interna-del-agente">11. Estado reconstruible vs memoria interna del agente</a>
+<a href="#12-github-vs-db-object-store">12. GitHub vs DB/Object Store</a>
+<a href="#13-modelo-de-consistencia-github-db">13. Modelo de consistencia GitHub ↔ DB</a>
+<a href="#14-adapters">14. Adapters</a>
+<a href="#15-modos-operativos-orchestrated-vs-observed">15. Modos operativos: orchestrated vs observed</a>
+<a href="#16-branch-worktree-y-execution-location">16. Branch, worktree y execution location</a>
+<a href="#17-drift">17. Drift</a>
+<a href="#18-integration-assistant">18. Integration Assistant</a>
+<a href="#19-integration-risk-score">19. Integration Risk Score</a>
+<a href="#20-cola-de-integración">20. Cola de integración</a>
+<a href="#21-problema-3-coste-por-tokens">21. Problema 3: coste por tokens</a>
+<a href="#22-budget-guard">22. Budget Guard</a>
+<a href="#23-cierre-contable-mensual">23. Cierre contable mensual</a>
+<a href="#24-audit-trail">24. Audit trail</a>
+<a href="#25-rollback-y-recovery">25. Rollback y recovery</a>
+<a href="#26-governance-adaptable">26. Governance adaptable</a>
+<a href="#27-qué-es-núcleo-y-qué-es-mejora-futura">27. Qué es núcleo y qué es mejora futura</a>
+<a href="#28-limitaciones-y-cómo-las-acotamos">28. Limitaciones y cómo las acotamos</a>
+<a href="#29-preguntas-peligrosas-y-respuestas-cortas">29. Preguntas peligrosas y respuestas cortas</a>
+<a href="#30-cierre-para-leer-en-voz-alta">30. Cierre para leer en voz alta</a>
+      <p style="font-size:13px;color:#64748b;">Consejo: lee una vez seguido. Luego usa las cards para repaso.</p>
+    </aside>
+
+    <main id="top">
+      <h1>Lectura guiada — Annorak Agent Governance Platform</h1>
+<section class='chapter' id='0-idea-general'>
+<h2>0. Idea general</h2>
+<p>La prueba técnica de Annorak no va realmente de programar un MVP ni de crear otro IDE. Va de demostrar que sabemos pensar cómo una empresa puede usar agentes de IA para desarrollo software sin que aquello se convierta en un caos.</p>
+<p>Annorak ya usa o quiere usar agentes en entornos como Cursor. Esos agentes pueden leer código, proponer planes, generar cambios, ejecutar tareas y ayudar a los desarrolladores. El problema aparece cuando esto deja de ser una persona usando un asistente y pasa a ser una empresa con varios proyectos, varios desarrolladores, varios agentes, varios modelos y costes por tokens.</p>
+<p>La idea central de la propuesta es esta:</p>
+<p>No construyo mejores agentes. Construyo el sistema que permite que muchos agentes trabajen con muchas personas sin perder contexto, control, trazabilidad ni coste.</p>
+<p>Dicho de forma más simple:</p>
+<p>Annorak no necesita otro Cursor. Necesita una capa de gobierno sobre Cursor, GitHub y otros posibles runtimes de agentes.</p>
+<hr>
+</section>
+<section class='chapter' id='1-qué-pide-realmente-la-prueba'>
+<h2>1. Qué pide realmente la prueba</h2>
+<p>La prueba pide resolver tres problemas.</p>
+<p>El primer problema es el arranque automatizado de proyectos. Annorak trabaja con proyectos distintos: Power Pages, SharePoint Framework, aplicaciones self-hosted y otros stacks. Crear cada proyecto manualmente o copiar uno anterior no escala bien. Se arrastran errores, decisiones antiguas, configuraciones inconsistentes y conocimiento tribal.</p>
+<p>El segundo problema es la colaboración con agentes sobre el mismo repositorio. No hablamos de un único desarrollador con un único agente. Hablamos de varios desarrolladores y agentes trabajando en paralelo sobre proyectos grandes. Ahí aparecen problemas de contexto, solapes, ramas, conflictos, drift, revisiones, aprobación humana y trazabilidad.</p>
+<p>El tercer problema es el coste. Si los agentes consumen tokens y pueden usar modelos/proveedores distintos, Annorak necesita saber cuánto cuesta cada proyecto, tarea, persona, agente o modelo. Pero además hay una dificultad: no siempre el runtime o proveedor dará granularidad exacta por tarea. Por eso la propuesta no puede vender coste exacto desde el día uno. Tiene que vender un sistema honesto de atribución con niveles de confianza.</p>
+<p>Por tanto, todo el proyecto se puede resumir así:</p>
+<p>template → project → task → plan → agent run → diff/PR → tests → cost</p>
+<hr>
+</section>
+<section class='chapter' id='2-tesis-de-la-propuesta'>
+<h2>2. Tesis de la propuesta</h2>
+<p>La tesis no es “vamos a automatizar todo”.</p>
+<p>La tesis es:</p>
+<p>No vendo autonomía total. Vendo control operativo sobre la autonomía.</p>
+<p>Eso significa que aceptamos que los agentes pueden fallar, tocar archivos que no debían, consumir más tokens de lo previsto, trabajar con contexto incompleto o generar cambios que luego haya que revisar.</p>
+<p>La propuesta no niega esos riesgos. Los convierte en parte del diseño.</p>
+<p>Cada acción importante de un agente debería tener:</p>
+<ul>
+<li>una tarea asociada,</li>
+<li>un plan,</li>
+<li>un contexto usado,</li>
+<li>una rama o entorno de ejecución,</li>
+<li>un responsable humano,</li>
+<li>un registro de ejecución,</li>
+<li>un PR,</li>
+<li>validaciones,</li>
+<li>coste atribuido,</li>
+<li>nivel de confianza,</li>
+<li>y capacidad de rollback o revisión.</li>
+</ul>
+<p>Esto cambia la conversación.</p>
+<p>No estamos diciendo: “los agentes programan solos”.</p>
+<p>Estamos diciendo: “si los agentes programan, la empresa necesita saber qué hicieron, por qué, dónde, con qué coste y cómo revisarlo”.</p>
+<hr>
+</section>
+<section class='chapter' id='3-concepto-clave-runtime-modelo-y-proveedor'>
+<h2>3. Concepto clave: runtime, modelo y proveedor</h2>
+<p>Una confusión importante es mezclar runtime, modelo y proveedor.</p>
+<p>El runtime es el entorno donde trabaja el agente. Puede ser Cursor, Codex, Claude Code, VS Code Copilot, un agente cloud o un runner propio.</p>
+<p>El modelo es el cerebro que genera o razona. Puede ser GPT, Claude, Gemini, Grok u otro.</p>
+<p>El proveedor es quien ofrece ese modelo o servicio: OpenAI, Anthropic, Google, xAI, Azure, etc.</p>
+<p>Esto importa porque Annorak podría usar Cursor hoy con Anthropic y mañana otro runtime con otro proveedor. Si nuestra arquitectura depende demasiado de Cursor, se vuelve frágil.</p>
+<p>Por eso la propuesta dice:</p>
+<p>Cursor es runtime, no fuente de verdad.</p>
+<p>Cursor ejecuta agentes, pero los artefactos críticos deben vivir fuera de Cursor: en GitHub, DB y Object Store.</p>
+<hr>
+</section>
+<section class='chapter' id='4-problema-1-arranque-automatizado-de-proyectos'>
+<h2>4. Problema 1: arranque automatizado de proyectos</h2>
+<p>La solución propuesta es un Template Registry con Templates-as-Code.</p>
+<p>Una plantilla no debe ser solo una carpeta con código base. En un contexto de agentes, una plantilla debe preparar también el conocimiento operativo que el agente necesita para trabajar bien.</p>
+<p>Una plantilla madura tendría:</p>
+<ul>
+<li>template.yaml,</li>
+<li>scaffold,</li>
+<li>rules,</li>
+<li>skills,</li>
+<li>docs,</li>
+<li>github-config,</li>
+<li>project-context inicial,</li>
+<li>repo-map inicial o generable.</li>
+</ul>
+<p>El template.yaml es el manifiesto de la plantilla. Define nombre, versión, owner, estado, parámetros y tipo de proyecto.</p>
+<p>El scaffold es la estructura base del proyecto: carpetas, archivos, configuración inicial y boilerplate.</p>
+<p>Las rules son reglas que los agentes deben seguir. Por ejemplo: no tocar auth sin aprobación, no cambiar infra sin plan aprobado, no añadir dependencias sin justificar, ejecutar tests antes del PR.</p>
+<p>Los skills son procedimientos reutilizables para tareas repetidas. No son magia. Son guías operativas. Por ejemplo: cómo añadir un endpoint, cómo modificar un webpart de SPFx, cómo actualizar documentación o cómo añadir tests.</p>
+<p>Los docs ayudan a humanos y agentes. Incluyen arquitectura, cómo levantar el proyecto, convenciones y decisiones iniciales.</p>
+<p>github-config incluye PR templates, issue templates, branch protection, CODEOWNERS, labels y workflows base.</p>
+<p>project-context es un resumen inicial para que el agente entienda el tipo de proyecto, objetivos, zonas críticas y reglas de trabajo.</p>
+<p>repo-map es un mapa estructural del repositorio: módulos, rutas, criticidad, owners y tests relacionados.</p>
+<p>La frase para defender esto es:</p>
+<p>En un proyecto clásico, una plantilla puede ser solo scaffold. En un proyecto trabajado por agentes, la plantilla debe incluir también contexto, reglas y configuración operativa.</p>
+<hr>
+</section>
+<section class='chapter' id='5-por-qué-las-plantillas-no-son-un-añadido-gratuito'>
+<h2>5. Por qué las plantillas no son un añadido gratuito</h2>
+<p>No hemos metido templates “porque sí”. Es uno de los tres problemas principales de la prueba.</p>
+<p>La decisión importante es ampliar el concepto de plantilla.</p>
+<p>Si solo copias carpetas, arrancas rápido pero no gobiernas nada. Si añades rules, skills, project-context y repo-map, el proyecto nace preparado para que humanos y agentes trabajen con menos improvisación.</p>
+<p>Esto reduce tokens, reduce redescubrimiento de contexto, reduce inconsistencias y mejora onboarding.</p>
+<p>También hay un riesgo: las plantillas pueden quedar obsoletas.</p>
+<p>Por eso deben tener owner, versión, estado y métricas.</p>
+<p>Estados posibles:</p>
+<ul>
+<li>experimental,</li>
+<li>validated,</li>
+<li>deprecated.</li>
+</ul>
+<p>Y métricas:</p>
+<ul>
+<li>coste medio por tarea,</li>
+<li>drift recurrente,</li>
+<li>PRs rechazadas,</li>
+<li>errores repetidos,</li>
+<li>tiempo de onboarding,</li>
+<li>conflictos por módulo.</li>
+</ul>
+<p>Una plantilla no es una carpeta muerta. Es un activo operativo vivo.</p>
+<hr>
+</section>
+<section class='chapter' id='6-problema-2-colaboración-multiagente'>
+<h2>6. Problema 2: colaboración multiagente</h2>
+<p>El segundo problema es el más importante y el más delicado.</p>
+<p>Si varios agentes trabajan sobre el mismo repo, no basta con decir “usamos ramas y PRs”. Git detecta conflictos textuales, pero no siempre detecta conflictos semánticos.</p>
+<p>Dos agentes pueden tocar archivos distintos y aun así romper una funcionalidad común.</p>
+<p>Por eso proponemos un flujo plan-first.</p>
+<p>El flujo sería:</p>
+<p>issue/tarea → context discovery → plan generado → aprobación según riesgo → branch/worktree/runtime → agent run → run record → PR → CI/tests → Integration Risk Score → review → merge → coste</p>
+<p>La clave es que el agente no empieza tocando código relevante directamente. Primero genera un plan.</p>
+<p>Ese plan debe declarar:</p>
+<ul>
+<li>objetivo,</li>
+<li>contexto usado,</li>
+<li>archivos o módulos previstos,</li>
+<li>riesgos,</li>
+<li>tests esperados,</li>
+<li>supuestos,</li>
+<li>información faltante,</li>
+<li>nivel de confianza.</li>
+</ul>
+<p>Luego se aprueba según el riesgo.</p>
+<p>No se controla igual documentación que autenticación, datos, seguridad o infraestructura.</p>
+<hr>
+</section>
+<section class='chapter' id='7-niveles-de-autonomía'>
+<h2>7. Niveles de autonomía</h2>
+<p>No todos los agentes ni todas las tareas deben tener el mismo nivel de libertad.</p>
+<p>La propuesta usa niveles de autonomía.</p>
+<p>Nivel 0: solo lectura. El agente analiza, resume o explica.</p>
+<p>Nivel 1: propone un plan, pero no toca código.</p>
+<p>Nivel 2: modifica código en una rama aislada.</p>
+<p>Nivel 3: ejecuta tests/checks y abre PR.</p>
+<p>Nivel 4: zonas críticas requieren humano.</p>
+<p>Zonas críticas:</p>
+<ul>
+<li>auth,</li>
+<li>seguridad,</li>
+<li>datos sensibles,</li>
+<li>permisos,</li>
+<li>infraestructura,</li>
+<li>costes,</li>
+<li>integraciones críticas,</li>
+<li>cambios cross-cutting.</li>
+</ul>
+<p>Esto evita tanto la parálisis como el descontrol.</p>
+<p>La frase clave:</p>
+<p>No aplico el mismo proceso a un README que a autenticación o infraestructura.</p>
+<hr>
+</section>
+<section class='chapter' id='8-context-discovery'>
+<h2>8. Context Discovery</h2>
+<p>Antes de planificar, el agente necesita contexto. Pero no debe leer todo el repo ni depender solo de RAG.</p>
+<p>Para código, priorizamos recuperación determinista y análisis estructural.</p>
+<p>Esto significa usar:</p>
+<ul>
+<li>rutas,</li>
+<li>símbolos,</li>
+<li>grep/ripgrep,</li>
+<li>imports,</li>
+<li>dependencias,</li>
+<li>tests relacionados,</li>
+<li>CODEOWNERS,</li>
+<li>PRs recientes,</li>
+<li>ADRs,</li>
+<li>decisions,</li>
+<li>repo-map.</li>
+</ul>
+<p>Para documentación histórica o conocimiento textual, RAG puede ayudar.</p>
+<p>La frase que hay que recordar es:</p>
+<p>Para código priorizo recuperación determinista y análisis estructural; para conocimiento textual uso RAG como apoyo.</p>
+<p>Por qué:</p>
+<p>El código tiene estructura. Una búsqueda por símbolos, imports o tests suele ser más fiable que recuperar fragmentos semánticamente parecidos mediante embeddings.</p>
+<hr>
+</section>
+<section class='chapter' id='9-project-agent-workspace'>
+<h2>9. Project Agent Workspace</h2>
+<p>Cada repo tiene un .agent-workspace, pero aquí tuvimos que corregir una idea importante.</p>
+<p>La versión madura NO convierte .agent-workspace en un almacén de logs.</p>
+<p>La regla dura es:</p>
+<p>.agent-workspace es pointers-only.</p>
+<p>Eso significa que GitHub guarda:</p>
+<ul>
+<li>plans,</li>
+<li>decisions,</li>
+<li>risk-policies,</li>
+<li>project-context,</li>
+<li>repo-map,</li>
+<li>pointers.</li>
+</ul>
+<p>Y NO guarda:</p>
+<ul>
+<li>run records crudos,</li>
+<li>sesiones completas,</li>
+<li>snapshots pesados,</li>
+<li>telemetría,</li>
+<li>coste bruto,</li>
+<li>logs largos.</li>
+</ul>
+<p>El detalle operativo vive en DB/Object Store.</p>
+<p>La frase de defensa:</p>
+<p>GitHub guarda artefactos versionables; la DB/Object Store guarda operación viva.</p>
+<p>Esto evita que GitHub se convierta en un data lake de telemetría de agentes.</p>
+<hr>
+</section>
+<section class='chapter' id='10-run-record-qué-es-y-dónde-vive'>
+<h2>10. Run record: qué es y dónde vive</h2>
+<p>Un run record es el registro de una ejecución concreta de agente.</p>
+<p>No es lo mismo que un plan.</p>
+<p>El plan dice lo que el agente pretende hacer.</p>
+<p>El run record dice qué ocurrió en una ejecución.</p>
+<p>Debe incluir:</p>
+<ul>
+<li>run_id,</li>
+<li>task_id,</li>
+<li>user_id,</li>
+<li>agent_profile_id,</li>
+<li>runtime_id,</li>
+<li>model_id,</li>
+<li>provider_id,</li>
+<li>repo,</li>
+<li>base_sha,</li>
+<li>started_at,</li>
+<li>status,</li>
+<li>mode,</li>
+<li>plan_ref.</li>
+</ul>
+<p>En GitHub solo guardamos summary o punteros verificables.</p>
+<p>El raw run record vive en DB/Object Store.</p>
+<p>Si falta metadata mínima, el run queda quarantined.</p>
+<p>Eso significa que no entra en métricas definitivas y puede bloquear merge si afecta zonas críticas.</p>
+<p>La frase:</p>
+<p>Sin run_id, task_id, base_sha y responsable no hay auditabilidad suficiente.</p>
+<hr>
+</section>
+<section class='chapter' id='11-estado-reconstruible-vs-memoria-interna-del-agente'>
+<h2>11. Estado reconstruible vs memoria interna del agente</h2>
+<p>No prometemos exportar o importar la memoria interna de Cursor, Codex o Claude Code.</p>
+<p>Eso sería una promesa peligrosa.</p>
+<p>Lo que prometemos es estado reconstruible.</p>
+<p>Estado reconstruible significa que otro desarrollador puede entender:</p>
+<ul>
+<li>qué tarea era,</li>
+<li>qué plan se aprobó,</li>
+<li>qué contexto se usó,</li>
+<li>desde qué commit partió,</li>
+<li>qué se tocó,</li>
+<li>qué tests pasaron,</li>
+<li>qué errores aparecieron,</li>
+<li>qué riesgos quedaron,</li>
+<li>cuánto costó,</li>
+<li>qué PR lo contiene.</li>
+</ul>
+<p>Esto no reproduce la mente del agente. Reproduce operacionalmente su trabajo.</p>
+<p>La frase:</p>
+<p>No porto la mente del agente; hago su trabajo reconstruible, auditable y atribuible.</p>
+<hr>
+</section>
+<section class='chapter' id='12-github-vs-db-object-store'>
+<h2>12. GitHub vs DB/Object Store</h2>
+<p>Esta separación es clave.</p>
+<p>GitHub guarda lo versionable y revisable:</p>
+<ul>
+<li>código,</li>
+<li>planes aprobados,</li>
+<li>decisions resumidas,</li>
+<li>rules,</li>
+<li>skills,</li>
+<li>project-context,</li>
+<li>repo-map,</li>
+<li>pointers,</li>
+<li>PRs,</li>
+<li>diffs,</li>
+<li>checks.</li>
+</ul>
+<p>DB guarda operación viva:</p>
+<ul>
+<li>runs,</li>
+<li>coste,</li>
+<li>usage,</li>
+<li>drift raw,</li>
+<li>locks,</li>
+<li>solapes,</li>
+<li>budgets,</li>
+<li>cola de integración,</li>
+<li>estado operativo,</li>
+<li>audit trail operativo.</li>
+</ul>
+<p>Object Store guarda cosas pesadas:</p>
+<ul>
+<li>snapshots,</li>
+<li>artefactos grandes,</li>
+<li>cold storage.</li>
+</ul>
+<p>La frase:</p>
+<p>Git dice qué cambió. El audit trail explica por qué, con qué contexto, quién lo aprobó y cuánto costó.</p>
+<hr>
+</section>
+<section class='chapter' id='13-modelo-de-consistencia-github-db'>
+<h2>13. Modelo de consistencia GitHub ↔ DB</h2>
+<p>Como GitHub y DB guardan cosas distintas, hay que sincronizarlos.</p>
+<p>No se puede confiar solo en webhooks.</p>
+<p>Los webhooks pueden fallar, duplicarse o llegar fuera de orden.</p>
+<p>Por eso usamos:</p>
+<ul>
+<li>inbox pattern,</li>
+<li>idempotencia,</li>
+<li>event log,</li>
+<li>reconciliación periódica,</li>
+<li>polling de respaldo,</li>
+<li>replay.</li>
+</ul>
+<p>El inbox pattern significa que primero guardas el evento recibido y luego lo procesas. Así no pierdes eventos si algo falla durante el procesamiento.</p>
+<p>La idempotencia significa que si llega el mismo evento dos veces, procesarlo dos veces no rompe nada.</p>
+<p>La reconciliación periódica significa comparar cada cierto tiempo GitHub y DB para detectar diferencias.</p>
+<p>La frase:</p>
+<p>El webhook acelera; la reconciliación garantiza.</p>
+<hr>
+</section>
+<section class='chapter' id='14-adapters'>
+<h2>14. Adapters</h2>
+<p>Un adapter traduce una intención interna del orquestador a una herramienta concreta.</p>
+<p>Ejemplo:</p>
+<p>El orquestador dice: crea una rama para esta tarea.</p>
+<p>GitHubAdapter lo traduce a una llamada de GitHub API.</p>
+<p>El orquestador dice: lanza un agente para este plan.</p>
+<p>CursorAdapter o CodexAdapter lo traduce a lo que el runtime permita.</p>
+<p>Pero un adapter no inventa capacidades.</p>
+<p>Si Cursor no da headless, no podemos fingir que lo da.</p>
+<p>Si no hay usage granular, no podemos vender coste medido por run.</p>
+<p>Si no hay export de sesión, no podemos prometer memoria portable.</p>
+<p>La frase:</p>
+<p>Adapters encapsulan capacidades; no las inventan.</p>
+<hr>
+</section>
+<section class='chapter' id='15-modos-operativos-orchestrated-vs-observed'>
+<h2>15. Modos operativos: orchestrated vs observed</h2>
+<p>Como no todos los runtimes ofrecen las mismas capacidades, definimos dos modos.</p>
+<p>Orchestrated Mode:</p>
+<p>El runtime permite ejecución programática, run IDs, logs y/o usage suficiente. El orquestador puede lanzar, registrar y medir con más precisión.</p>
+<p>Observed Mode:</p>
+<p>El runtime no permite orquestación completa. El humano dispara el trabajo y la plataforma observa GitHub, PRs, checks, run record mínimo y coste estimado/imputado.</p>
+<p>Esto es muy importante porque evita vender humo.</p>
+<p>Si el runtime no permite controlar todo, no decimos que lo controlamos. Decimos que degradamos el modelo operativo.</p>
+<p>La frase:</p>
+<p>Si no puedo orquestar, observo y mantengo trazabilidad mínima.</p>
+<hr>
+</section>
+<section class='chapter' id='16-branch-worktree-y-execution-location'>
+<h2>16. Branch, worktree y execution location</h2>
+<p>Una branch es una línea de cambios en Git.</p>
+<p>Un worktree es una carpeta física separada del mismo repo, normalmente con otra branch checked out.</p>
+<p>Execution location es dónde se ejecutan realmente los cambios:</p>
+<ul>
+<li>local workspace,</li>
+<li>local worktree,</li>
+<li>remote SSH,</li>
+<li>cloud agent,</li>
+<li>GitHub-hosted.</li>
+</ul>
+<p>No basta con saber la branch. También queremos saber dónde y cómo trabajó el agente.</p>
+<p>Por eso cada run debería registrar:</p>
+<ul>
+<li>runtime_type,</li>
+<li>execution_location,</li>
+<li>workspace_id,</li>
+<li>branch,</li>
+<li>base_sha,</li>
+<li>user_id,</li>
+<li>provider_id,</li>
+<li>model_id.</li>
+</ul>
+<p>La frase:</p>
+<p>Branch es la línea de cambios; worktree/location es dónde se modifican realmente los archivos.</p>
+<hr>
+</section>
+<section class='chapter' id='17-drift'>
+<h2>17. Drift</h2>
+<p>Drift es la diferencia entre lo que el agente planeó y lo que realmente ocurre o el estado real del repo.</p>
+<p>Puede haber drift porque main cambió desde base_sha.</p>
+<p>Puede haber drift porque el agente tocó archivos no previstos.</p>
+<p>Puede haber drift porque un formatter cambió archivos generados.</p>
+<p>No todo drift es igual.</p>
+<p>Por eso drift no es binario.</p>
+<p>Tolerado sin alerta:</p>
+<ul>
+<li>formatters,</li>
+<li>generated files,</li>
+<li>lockfiles permitidos,</li>
+<li>cambios semánticamente vacíos.</li>
+</ul>
+<p>Aceptable con log:</p>
+<ul>
+<li>archivos dentro del módulo planificado aunque no estuvieran listados uno a uno.</li>
+</ul>
+<p>Requiere replan:</p>
+<ul>
+<li>módulo no declarado,</li>
+<li>cambio de interfaz pública,</li>
+<li>nuevas dependencias,</li>
+<li>cambio cross-cutting.</li>
+</ul>
+<p>Bloquea PR:</p>
+<ul>
+<li>auth, infra, migrations, permisos o datos sensibles sin autorización,</li>
+<li>borrado fuera de plan,</li>
+<li>drift alto contra base_sha.</li>
+</ul>
+<p>La frase:</p>
+<p>Drift no es binario; se gobierna por riesgo.</p>
+<hr>
+</section>
+<section class='chapter' id='18-integration-assistant'>
+<h2>18. Integration Assistant</h2>
+<p>El Integration Assistant no es un agente mágico que resuelve conflictos.</p>
+<p>Es un analizador de riesgo de integración.</p>
+<p>Analiza:</p>
+<ul>
+<li>PRs solapadas,</li>
+<li>diffs,</li>
+<li>run records,</li>
+<li>tests,</li>
+<li>CODEOWNERS,</li>
+<li>paths críticos,</li>
+<li>dependencias,</li>
+<li>drift,</li>
+<li>blast radius.</li>
+</ul>
+<p>Luego propone:</p>
+<ul>
+<li>orden de merge,</li>
+<li>rebase,</li>
+<li>replan,</li>
+<li>revisión humana,</li>
+<li>bloqueo en casos críticos.</li>
+</ul>
+<p>No decide solo en zonas sensibles.</p>
+<p>La frase:</p>
+<p>El Integration Assistant reduce el espacio de revisión; no sustituye al criterio humano.</p>
+<hr>
+</section>
+<section class='chapter' id='19-integration-risk-score'>
+<h2>19. Integration Risk Score</h2>
+<p>Para que el Integration Assistant no suene a humo, usamos un score cuantificable.</p>
+<p>Factores:</p>
+<ul>
+<li>blast radius,</li>
+<li>critical paths touched,</li>
+<li>drift score,</li>
+<li>dependencies affected,</li>
+<li>test coverage delta,</li>
+<li>agent confidence.</li>
+</ul>
+<p>Umbrales:</p>
+<ul>
+<li>menor de 0.3: candidato a flujo rápido,</li>
+<li>entre 0.3 y 0.7: review humano,</li>
+<li>mayor de 0.7: bloqueo + replan.</li>
+</ul>
+<p>No es perfecto, pero es auditable.</p>
+<p>La frase:</p>
+<p>El Integration Assistant no decide por intuición; calcula riesgo y escala.</p>
+<hr>
+</section>
+<section class='chapter' id='20-cola-de-integración'>
+<h2>20. Cola de integración</h2>
+<p>Si muchos agentes abren PRs, puede aparecer congestión.</p>
+<p>Una cola FIFO no basta.</p>
+<p>La prioridad debería considerar:</p>
+<ul>
+<li>risk_score,</li>
+<li>SLO restante,</li>
+<li>tier de cliente,</li>
+<li>criticidad del módulo,</li>
+<li>dependencias,</li>
+<li>aging.</li>
+</ul>
+<p>Aging evita starvation: una tarea no puede quedarse eternamente abajo.</p>
+<p>Si entran más tareas de las que se pueden integrar, hay que aplicar backpressure.</p>
+<p>La frase:</p>
+<p>Gobernar concurrencia no es bloquear; es priorizar con reglas explícitas.</p>
+<hr>
+</section>
+<section class='chapter' id='21-problema-3-coste-por-tokens'>
+<h2>21. Problema 3: coste por tokens</h2>
+<p>El coste se resuelve con Token Ledger.</p>
+<p>Cada ejecución registra:</p>
+<ul>
+<li>project_id,</li>
+<li>task_id,</li>
+<li>user_id,</li>
+<li>agent_id,</li>
+<li>agent_profile_id,</li>
+<li>runtime_id,</li>
+<li>provider_id,</li>
+<li>model_id,</li>
+<li>input_tokens,</li>
+<li>output_tokens,</li>
+<li>cached_tokens,</li>
+<li>estimated_cost,</li>
+<li>timestamp,</li>
+<li>confidence_level.</li>
+</ul>
+<p>Pero no prometemos coste exacto desde el día uno.</p>
+<p>Tipos de coste:</p>
+<p>macro: factura real del proveedor por periodo.</p>
+<p>estimated: estimación basada en tokens/precios previstos.</p>
+<p>imputed: reparto aproximado de coste macro cuando no hay granularidad.</p>
+<p>measured: usage real por run si el runtime/proveedor lo permite.</p>
+<p>La frase:</p>
+<p>No presento coste imputado como coste medido.</p>
+<hr>
+</section>
+<section class='chapter' id='22-budget-guard'>
+<h2>22. Budget Guard</h2>
+<p>El coste no solo se mide al final.</p>
+<p>El coste debe condicionar ejecución.</p>
+<p>Budget Guard permite:</p>
+<ul>
+<li>budget por proyecto,</li>
+<li>budget por tarea,</li>
+<li>alerta al 70%,</li>
+<li>aprobación extra al 90%,</li>
+<li>bloqueo o escalado al 100%,</li>
+<li>política de modelos por riesgo,</li>
+<li>límite de reintentos,</li>
+<li>límite de contexto.</li>
+</ul>
+<p>Ejemplo:</p>
+<p>Modelo barato para tareas simples.</p>
+<p>Modelo premium solo si la tarea lo justifica.</p>
+<p>La frase:</p>
+<p>El coste no solo se mide; condiciona ejecución.</p>
+<hr>
+</section>
+<section class='chapter' id='23-cierre-contable-mensual'>
+<h2>23. Cierre contable mensual</h2>
+<p>El Token Ledger debe cuadrar contra la factura real.</p>
+<p>Por eso existe Monthly Cost Closing.</p>
+<p>Proceso:</p>
+<ul>
+<li>tomar factura real del proveedor,</li>
+<li>sumar coste measured/imputed/estimated por periodo,</li>
+<li>calcular delta,</li>
+<li>reconciliar,</li>
+<li>guardar histórico por proveedor, modelo, periodo y proyecto.</li>
+</ul>
+<p>Esto evita que el dashboard financiero sea solo una estimación bonita.</p>
+<p>La frase:</p>
+<p>El coste macro se cierra contra factura; el coste por tarea se etiqueta por nivel de confianza.</p>
+<hr>
+</section>
+<section class='chapter' id='24-audit-trail'>
+<h2>24. Audit trail</h2>
+<p>El audit trail completo sería:</p>
+<p>issue → plan → aprobación → agent run → run summary/pointer → raw run record → diff → tests → cost → PR → merge</p>
+<p>Esto permite responder:</p>
+<ul>
+<li>qué se hizo,</li>
+<li>quién lo aprobó,</li>
+<li>con qué contexto,</li>
+<li>sobre qué commit,</li>
+<li>qué cambió,</li>
+<li>qué tests pasaron,</li>
+<li>cuánto costó,</li>
+<li>qué riesgos quedaron,</li>
+<li>cómo revertirlo.</li>
+</ul>
+<p>Este punto es especialmente importante en proyectos de cliente.</p>
+<p>La frase:</p>
+<p>No basta con generar código; hay que poder explicar y defender el cambio.</p>
+<hr>
+</section>
+<section class='chapter' id='25-rollback-y-recovery'>
+<h2>25. Rollback y recovery</h2>
+<p>La propuesta no dice que evitaremos todos los errores.</p>
+<p>Dice que los errores deben ser recuperables y auditables.</p>
+<p>Mecanismos:</p>
+<ul>
+<li>revert PR,</li>
+<li>rollback plan en cambios críticos,</li>
+<li>incident record,</li>
+<li>forced human approval,</li>
+<li>replan por drift alto,</li>
+<li>quarantine si falta metadata,</li>
+<li>manual diff review,</li>
+<li>fallback si falla un adapter.</li>
+</ul>
+<p>La frase:</p>
+<p>No evito todos los fallos; hago que sean recuperables y auditables.</p>
+<hr>
+</section>
+<section class='chapter' id='26-governance-adaptable'>
+<h2>26. Governance adaptable</h2>
+<p>Uno de los riesgos es crear demasiada burocracia.</p>
+<p>Por eso la governance debe ser adaptable.</p>
+<p>Light:</p>
+<ul>
+<li>documentación,</li>
+<li>cambios menores,</li>
+<li>fixes simples.</li>
+</ul>
+<p>Standard:</p>
+<ul>
+<li>lógica de negocio,</li>
+<li>features medianas,</li>
+<li>tests obligatorios,</li>
+<li>run record completo.</li>
+</ul>
+<p>Strict:</p>
+<ul>
+<li>auth,</li>
+<li>seguridad,</li>
+<li>datos,</li>
+<li>permisos,</li>
+<li>infraestructura,</li>
+<li>integraciones críticas.</li>
+</ul>
+<p>La frase:</p>
+<p>Más control donde hay más riesgo; menos fricción donde el cambio es simple.</p>
+<hr>
+</section>
+<section class='chapter' id='27-qué-es-núcleo-y-qué-es-mejora-futura'>
+<h2>27. Qué es núcleo y qué es mejora futura</h2>
+<p>Núcleo mínimo:</p>
+<ul>
+<li>Template Registry,</li>
+<li>plan-first workflow,</li>
+<li>GitHub PR flow,</li>
+<li>run record mínimo,</li>
+<li>GitHub vs DB/Object Store,</li>
+<li>Token Ledger con confidence_level,</li>
+<li>Budget Guard básico.</li>
+</ul>
+<p>Endurecimiento operativo:</p>
+<ul>
+<li>pointers-only,</li>
+<li>inbox pattern,</li>
+<li>reconciliación,</li>
+<li>quarantined,</li>
+<li>drift score,</li>
+<li>integration queue,</li>
+<li>cost closing.</li>
+</ul>
+<p>Mejoras futuras:</p>
+<ul>
+<li>Integration Assistant avanzado,</li>
+<li>análisis semántico fuerte,</li>
+<li>ML sobre drift,</li>
+<li>heatmaps,</li>
+<li>feedback loop automatizado,</li>
+<li>gateway BYOK universal si es viable.</li>
+</ul>
+<p>Esto es importante para no vender todo como fase uno.</p>
+<p>La frase:</p>
+<p>El núcleo prueba la tesis; lo avanzado madura por fases.</p>
+<hr>
+</section>
+<section class='chapter' id='28-limitaciones-y-cómo-las-acotamos'>
+<h2>28. Limitaciones y cómo las acotamos</h2>
+<p>No controlamos todo el runtime.</p>
+<p>Acotación: modos orquestado y observado.</p>
+<p>No tenemos coste exacto por tarea desde el día uno.</p>
+<p>Acotación: measured, imputed, estimated y cierre contable.</p>
+<p>No exportamos memoria interna del agente.</p>
+<p>Acotación: estado reconstruible.</p>
+<p>GitHub no debe guardar telemetría cruda.</p>
+<p>Acotación: pointers-only.</p>
+<p>Los webhooks no son fiables por sí solos.</p>
+<p>Acotación: inbox pattern, idempotencia y reconciliación.</p>
+<p>Drift puede generar ruido.</p>
+<p>Acotación: tolerancias, allowlists y score.</p>
+<p>Integration Assistant no debe decidir solo.</p>
+<p>Acotación: score + revisión humana.</p>
+<p>Adapters no garantizan portabilidad total.</p>
+<p>Acotación: encapsulan capacidades disponibles y degradan si faltan.</p>
+<hr>
+</section>
+<section class='chapter' id='29-preguntas-peligrosas-y-respuestas-cortas'>
+<h2>29. Preguntas peligrosas y respuestas cortas</h2>
+<p>¿Qué pasa si Cursor no permite exportar sesiones?</p>
+<p>No dependo de eso. Persisto estado reconstruible: plan, contexto usado, decisiones, archivos tocados, tests, riesgos, PR y run record operativo en DB.</p>
+<p>¿Qué pasa si Cursor no da tokens por tarea?</p>
+<p>Uso confidence_level. Si no hay granularidad, el coste es estimated o imputed. Si hay usage real, es measured. Nunca presento imputado como medido.</p>
+<p>¿GitHub no se llena de basura?</p>
+<p>No, porque .agent-workspace es pointers-only. GitHub guarda artefactos versionables y punteros. DB/Object Store guarda telemetría cruda.</p>
+<p>¿Un adapter permite cambiar Cursor por cualquier cosa?</p>
+<p>No. Un adapter encapsula capacidades, pero no las inventa. Si faltan capacidades, se degrada a modo observado.</p>
+<p>¿El Integration Assistant resuelve conflictos?</p>
+<p>No. Calcula riesgo, detecta solapes, recomienda orden/replan y escala a humano.</p>
+<p>¿No es demasiada burocracia?</p>
+<p>No si se aplica por riesgo. No se controla igual documentación que auth o infraestructura.</p>
+<p>¿Cómo se evita que una plantilla quede obsoleta?</p>
+<p>Con owner, versionado, estados de madurez, CI, métricas y feedback loop.</p>
+<p>¿Qué componente es imprescindible?</p>
+<p>Template Registry, plan-first workflow, GitHub PR flow, run record mínimo y Token Ledger con confidence_level.</p>
+<hr>
+</section>
+<section class='chapter' id='30-cierre-para-leer-en-voz-alta'>
+<h2>30. Cierre para leer en voz alta</h2>
+<p>Mi propuesta parte de una premisa: los agentes de IA no eliminan la necesidad de ingeniería, gobierno y trazabilidad. La aumentan.</p>
+<p>Si una empresa usa agentes en proyectos grandes, con varios desarrolladores y distintos modelos, el problema deja de ser “cómo genero código más rápido” y pasa a ser “cómo controlo el trabajo que se genera”.</p>
+<p>Por eso no propongo crear otro IDE ni sustituir Cursor. Propongo una capa de Agent Governance sobre GitHub y runtimes de agentes.</p>
+<p>Esta capa permite arrancar proyectos con plantillas que no solo reutilizan código, sino también reglas, contexto y conocimiento operativo. Permite que los agentes trabajen con planes, contexto explícito, límites de alcance, revisión humana y PRs. Permite distinguir entre GitHub como fuente de artefactos versionables y DB/Object Store como lugar para operación viva. Permite medir coste con distintos niveles de confianza y cerrarlo contra factura real. Y permite aceptar que no todos los runtimes dan las mismas capacidades, por lo que el sistema puede trabajar en modo orquestado o modo observado.</p>
+<p>La propuesta no vende autonomía total. Vende control operativo sobre la autonomía.</p>
+<p>No digo que los agentes no fallen. Digo que si fallan, podremos saber qué hicieron, con qué contexto, quién lo aprobó, cuánto costó, qué riesgo generó y cómo revertirlo.</p>
+<p>Esa es la diferencia entre usar agentes como herramienta individual y convertirlos en una capacidad empresarial gobernable.</p>
+</section>
+    </main>
+  </div>
+</body>
+</html>

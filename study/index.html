@@ -1,0 +1,1070 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Annorak Defense Plan</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #eef2ff;
+      color: #111827;
+    }
+    header {
+      background: linear-gradient(135deg, #111827, #1d4ed8);
+      color: white;
+      padding: 34px;
+    }
+    header h1 {
+      margin: 0 0 12px;
+      font-size: 42px;
+      letter-spacing: -0.04em;
+    }
+    header p {
+      max-width: 1050px;
+      line-height: 1.6;
+      color: #dbeafe;
+    }
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      background: rgba(255,255,255,.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #e5e7eb;
+      padding: 10px 18px;
+    }
+    nav a {
+      text-decoration: none;
+      color: #334155;
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 999px;
+      padding: 9px 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    main {
+      max-width: 1350px;
+      margin: 0 auto;
+      padding: 26px;
+    }
+    section {
+      margin: 34px 0;
+      scroll-margin-top: 80px;
+    }
+    h2 {
+      font-size: 32px;
+      letter-spacing: -0.04em;
+      margin-bottom: 14px;
+    }
+    .toolbar {
+      margin: 18px 0;
+    }
+    input {
+      width: 100%;
+      max-width: 760px;
+      padding: 14px 16px;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      font-size: 15px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 18px 40px rgba(15,23,42,.10);
+    }
+    .card h3 {
+      margin: 10px 0;
+      line-height: 1.2;
+    }
+    .card p {
+      color: #334155;
+      line-height: 1.55;
+    }
+    .pill {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1d4ed8;
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+    .defense {
+      margin-top: 12px;
+      background: #f8fafc;
+      border-left: 4px solid #2563eb;
+      padding: 12px;
+      border-radius: 12px;
+      font-weight: 750;
+    }
+    .map {
+      background: white;
+      border-radius: 20px;
+      border: 1px solid #e5e7eb;
+      padding: 20px;
+      line-height: 1.7;
+    }
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Annorak Defense Plan</h1>
+    <p><strong>Tesis:</strong> No construyo mejores agentes; construyo el sistema que permite que muchos agentes trabajen con muchas personas sin perder contexto, control, trazabilidad ni coste.</p>
+    <p><strong>Pitch:</strong> No vendo autonomía total. Vendo control operativo sobre la autonomía: planes, contexto explícito, límites de alcance, validación, rollback, trazabilidad y coste con nivel de confianza.</p>
+  </header>
+
+  <nav>
+    <a href="#mapa">Mapa</a>
+    <a href="#problemas">Tres problemas</a>
+    <a href="#conceptos">Qué es cada cosa</a>
+    <a href="#casos">Casos de defensa</a>
+    <a href="#riesgos-intrinsecos">Riesgos intrínsecos</a>
+    <a href="#decisiones">Decisiones</a>
+    <a href="#riesgos">Riesgos</a>
+    <a href="#preguntas">Preguntas</a>
+  </nav>
+
+  <main>
+    <div class="toolbar">
+      <input id="search" placeholder="Buscar: drift, adapter, GitHub, DB, cost, runtime, worktree...">
+    </div>
+
+    <section id="mapa">
+      <h2>1. Mapa mental</h2>
+      <div class="map searchable">
+        <p><strong>Annorak pide tres cosas:</strong> arrancar proyectos desde plantillas, coordinar varios agentes/personas sobre el mismo repo y atribuir coste por tokens.</p>
+        <p><strong>Nuestra respuesta:</strong> Template Registry + Plan-first workflow + Token Ledger.</p>
+        <p><strong>Principio duro:</strong> GitHub guarda artefactos versionables; DB/Object Store guarda operación viva.</p>
+        <p><strong>Defensa clave:</strong> no prometo autonomía total; vendo control operativo sobre autonomía.</p>
+      </div>
+    </section>
+
+    <section id="problemas">
+      <h2>2. Las tres cosas que pide la prueba</h2>
+      <div class="grid">
+        
+    <article class="card searchable" data-search="1. Arranque automatizado Template Registry con scaffold, rules, skills, docs, GitHub config, owners, lifecycle y métricas. Una plantilla no reutiliza solo código; reutiliza conocimiento operativo.">
+      <span class="pill">plan</span>
+      <h3>1. Arranque automatizado</h3>
+      <p>Template Registry con scaffold, rules, skills, docs, GitHub config, owners, lifecycle y métricas.</p>
+      <div class="defense">Una plantilla no reutiliza solo código; reutiliza conocimiento operativo.</div>
+    </article>
+    
+        
+    <article class="card searchable" data-search="2. Colaboración multiagente Plan-first, Agent Runtime Adapters, workspace pointers-only, run record mínimo, drift policy, integration queue y modos orquestado/observado. No hago que los agentes trabajen sin control; hago su trabajo revisable, integrable y recuperable.">
+      <span class="pill">plan</span>
+      <h3>2. Colaboración multiagente</h3>
+      <p>Plan-first, Agent Runtime Adapters, workspace pointers-only, run record mínimo, drift policy, integration queue y modos orquestado/observado.</p>
+      <div class="defense">No hago que los agentes trabajen sin control; hago su trabajo revisable, integrable y recuperable.</div>
+    </article>
+    
+        
+    <article class="card searchable" data-search="3. Coste por tokens Token Ledger, Budget Guard, confidence_level, coste macro/estimated/imputed/measured y cierre contable mensual. No presento coste imputado como coste medido.">
+      <span class="pill">plan</span>
+      <h3>3. Coste por tokens</h3>
+      <p>Token Ledger, Budget Guard, confidence_level, coste macro/estimated/imputed/measured y cierre contable mensual.</p>
+      <div class="defense">No presento coste imputado como coste medido.</div>
+    </article>
+    
+      </div>
+    </section>
+
+    <section id="conceptos">
+      <h2>3. Qué es cada cosa y qué NO es</h2>
+      <div class="grid">
+        
+    <article class="card searchable" data-search="Runtime de agente Cursor, Codex, Claude Code o VS Code Copilot. Es donde trabaja el agente. No es el modelo. El runtime ejecuta; el modelo razona/genera.">
+      <span class="pill">plan</span>
+      <h3>Runtime de agente</h3>
+      <p>Cursor, Codex, Claude Code o VS Code Copilot. Es donde trabaja el agente.</p>
+      <div class="defense">No es el modelo. El runtime ejecuta; el modelo razona/genera.</div>
+    </article>
+    
+        
+    <article class="card searchable" data-search="Modelo / proveedor Modelo es GPT/Claude/Gemini. Proveedor es OpenAI/Anthropic/Google/Azure. Separarlo permite cambiar proveedor sin romper la contabilidad interna.">
+      <span class="pill">plan</span>
+      <h3>Modelo / proveedor</h3>
+      <p>Modelo es GPT/Claude/Gemini. Proveedor es OpenAI/Anthropic/Google/Azure.</p>
+      <div class="defense">Separarlo permite cambiar proveedor sin romper la contabilidad interna.</div>
+    </article>
+    
+        
+    <article class="card searchable" data-search="Branch Línea de cambios en Git. No dice dónde se ejecutan realmente los cambios.">
+      <span class="pill">plan</span>
+      <h3>Branch</h3>
+      <p>Línea de cambios en Git.</p>
+      <div class="defense">No dice dónde se ejecutan realmente los cambios.</div>
+    </article>
+    
+        
+    <article class="card searchable" data-search="Worktree Carpeta física separada del mismo repo con una rama distinta. Permite trabajar en ramas distintas sin pisar el workspace principal.">
+      <span class="pill">plan</span>
+      <h3>Worktree</h3>
+      <p>Carpeta física separada del mismo repo con una rama distinta.</p>
+      <div class="defense">Permite trabajar en ramas distintas sin pisar el workspace principal.</div>
+    </article>
+    
+        
+    <article class="card searchable" data-search="Execution location Local, worktree local, remote SSH, cloud agent o GitHub-hosted. No basta con saber la rama; hay que saber dónde y cómo se ejecutó.">
+      <span class="pill">plan</span>
+      <h3>Execution location</h3>
+      <p>Local, worktree local, remote SSH, cloud agent o GitHub-hosted.</p>
+      <div class="defense">No basta con saber la rama; hay que saber dónde y cómo se ejecutó.</div>
+    </article>
+    
+        
+    <article class="card searchable" data-search="Adapter Capa que traduce una intención interna a una herramienta externa. Encapsula capacidades; no las inventa.">
+      <span class="pill">plan</span>
+      <h3>Adapter</h3>
+      <p>Capa que traduce una intención interna a una herramienta externa.</p>
+      <div class="defense">Encapsula capacidades; no las inventa.</div>
+    </article>
+    
+        
+    <article class="card searchable" data-search="Run record Registro de una ejecución concreta. El crudo vive en DB/Object Store; GitHub guarda summary/punteros. Sin run_id, task_id, base_sha y responsable no hay auditabilidad suficiente.">
+      <span class="pill">plan</span>
+      <h3>Run record</h3>
+      <p>Registro de una ejecución concreta. El crudo vive en DB/Object Store; GitHub guarda summary/punteros.</p>
+      <div class="defense">Sin run_id, task_id, base_sha y responsable no hay auditabilidad suficiente.</div>
+    </article>
+    
+        
+    <article class="card searchable" data-search="Integration Assistant Analizador de riesgo de integración. No decide por magia; calcula riesgo y escala a humano.">
+      <span class="pill">plan</span>
+      <h3>Integration Assistant</h3>
+      <p>Analizador de riesgo de integración.</p>
+      <div class="defense">No decide por magia; calcula riesgo y escala a humano.</div>
+    </article>
+    
+      </div>
+    </section>
+
+    <section id="casos">
+      <h2>4. Casos posibles de defensa</h2>
+      <div class="grid">
+        
+    <article class="card searchable" data-search="Cursor no da usage por tarea El coste pasa a estimated/imputed. El coste macro por factura sigue siendo fiable. Se reconcilia mensualmente. El coste exacto por tarea solo existe si la fuente da granularidad.">
+      <span class="pill">plan</span>
+      <h3>Cursor no da usage por tarea</h3>
+      <p>El coste pasa a estimated/imputed. El coste macro por factura sigue siendo fiable. Se reconcilia mensualmente.</p>
+      <div class="defense">El coste exacto por tarea solo existe si la fuente da granularidad.</div>
+    </article>
+    
+        
+    <article class="card searchable" data-search="El agente toca archivos fuera de plan Se calcula drift score. Formatter/generated se tolera; módulo no declarado requiere replan; auth/infra/datos bloquea. Drift no es binario; se gobierna por riesgo.">
+      <span class="pill">plan</span>
+      <h3>El agente toca archivos fuera de plan</h3>
+      <p>Se calcula drift score. Formatter/generated se tolera; módulo no declarado requiere replan; auth/infra/datos bloquea.</p>
+      <div class="defense">Drift no es binario; se gobierna por riesgo.</div>
+    </article>
+    
+        
+    <article class="card searchable" data-search="Dos agentes trabajan en paralelo Cada uno tiene base_sha, branch/worktree/location y plan. La cola prioriza por riesgo, SLO, cliente, módulo, dependencias y aging. Gobernar concurrencia es priorizar con reglas explícitas.">
+      <span class="pill">plan</span>
+      <h3>Dos agentes trabajan en paralelo</h3>
+      <p>Cada uno tiene base_sha, branch/worktree/location y plan. La cola prioriza por riesgo, SLO, cliente, módulo, dependencias y aging.</p>
+      <div class="defense">Gobernar concurrencia es priorizar con reglas explícitas.</div>
+    </article>
+    
+        
+    <article class="card searchable" data-search="Falla un webhook de GitHub Inbox pattern, idempotencia, event log, polling de respaldo y reconciliación periódica. El webhook acelera; la reconciliación garantiza.">
+      <span class="pill">plan</span>
+      <h3>Falla un webhook de GitHub</h3>
+      <p>Inbox pattern, idempotencia, event log, polling de respaldo y reconciliación periódica.</p>
+      <div class="defense">El webhook acelera; la reconciliación garantiza.</div>
+    </article>
+    
+        
+    <article class="card searchable" data-search="Falta metadata mínima El run queda quarantined. No entra en métricas definitivas y puede bloquear merge en zonas críticas salvo override justificado. Modo degradado no significa sin control.">
+      <span class="pill">plan</span>
+      <h3>Falta metadata mínima</h3>
+      <p>El run queda quarantined. No entra en métricas definitivas y puede bloquear merge en zonas críticas salvo override justificado.</p>
+      <div class="defense">Modo degradado no significa sin control.</div>
+    </article>
+    
+        
+    <article class="card searchable" data-search="Plantilla obsoleta CI valida repo-map, owners revisan métricas y hay lifecycle experimental/validated/deprecated. Las plantillas son activos vivos.">
+      <span class="pill">plan</span>
+      <h3>Plantilla obsoleta</h3>
+      <p>CI valida repo-map, owners revisan métricas y hay lifecycle experimental/validated/deprecated.</p>
+      <div class="defense">Las plantillas son activos vivos.</div>
+    </article>
+    
+      </div>
+    </section>
+
+    <section id="riesgos-intrinsecos">
+      <h2>5. Riesgos intrínsecos y derivadas</h2>
+      <div class="grid">
+        
+    <article class="card searchable" data-search="Runtime opaco Cursor/Codex/Claude Code pueden no dar todas las APIs o telemetría. Adapters + modos orquestado/observado + confidence_level.">
+      <span class="pill">plan</span>
+      <h3>Runtime opaco</h3>
+      <p>Cursor/Codex/Claude Code pueden no dar todas las APIs o telemetría.</p>
+      <div class="defense">Adapters + modos orquestado/observado + confidence_level.</div>
+    </article>
+    
+        
+    <article class="card searchable" data-search="GitHub contaminado Meter telemetría cruda en .agent-workspace haría ruido y degradaría PRs. .agent-workspace es pointers-only.">
+      <span class="pill">plan</span>
+      <h3>GitHub contaminado</h3>
+      <p>Meter telemetría cruda en .agent-workspace haría ruido y degradaría PRs.</p>
+      <div class="defense">.agent-workspace es pointers-only.</div>
+    </article>
+    
+        
+    <article class="card searchable" data-search="Coste falso Si no hay usage granular, no puedes vender coste exacto por tarea. macro, estimated, imputed, measured + cierre contable.">
+      <span class="pill">plan</span>
+      <h3>Coste falso</h3>
+      <p>Si no hay usage granular, no puedes vender coste exacto por tarea.</p>
+      <div class="defense">macro, estimated, imputed, measured + cierre contable.</div>
+    </article>
+    
+        
+    <article class="card searchable" data-search="Drift invisible Cambios sin conflicto textual pueden romper funcionalidad. Integration Risk Score + tests + static analysis + revisión humana.">
+      <span class="pill">plan</span>
+      <h3>Drift invisible</h3>
+      <p>Cambios sin conflicto textual pueden romper funcionalidad.</p>
+      <div class="defense">Integration Risk Score + tests + static analysis + revisión humana.</div>
+    </article>
+    
+        
+    <article class="card searchable" data-search="Governance lenta Si todo exige el mismo control, matas velocidad. Light / Standard / Strict según riesgo.">
+      <span class="pill">plan</span>
+      <h3>Governance lenta</h3>
+      <p>Si todo exige el mismo control, matas velocidad.</p>
+      <div class="defense">Light / Standard / Strict según riesgo.</div>
+    </article>
+    
+        
+    <article class="card searchable" data-search="Cola saturada Muchos agentes pueden crear congestión. Scheduling por prioridad, SLO, aging, dependencias y backpressure.">
+      <span class="pill">plan</span>
+      <h3>Cola saturada</h3>
+      <p>Muchos agentes pueden crear congestión.</p>
+      <div class="defense">Scheduling por prioridad, SLO, aging, dependencias y backpressure.</div>
+    </article>
+    
+      </div>
+    </section>
+
+    <section id="decisiones">
+      <h2>6. Decisiones arquitectónicas</h2>
+      <div class="grid">
+        
+    <article class="card searchable" data-search="D001 · Diseñar una plataforma de Agent Governance, no un nuevo IDE ni un sustituto de Cursor. Por qué: La prueba no consiste en crear otro editor, sino en escalar el uso de agentes en empresa con control, trazabilidad y coste. No construyo mejores agentes; construyo el sistema que permite que muchos agentes trabajen con muchas personas sin perder contexto, control, trazabilidad ni coste.">
+      <span class="pill">decisión</span>
+      <h3>D001 · Diseñar una plataforma de Agent Governance, no un nuevo IDE ni un sustituto de Cursor.</h3>
+      <p>Por qué: La prueba no consiste en crear otro editor, sino en escalar el uso de agentes en empresa con control, trazabilidad y coste.</p>
+      <div class="defense">No construyo mejores agentes; construyo el sistema que permite que muchos agentes trabajen con muchas personas sin perder contexto, control, trazabilidad ni coste.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="D002 · Tratar Cursor como el primer Agent Runtime soportado, no como fuente de verdad ni como única opción. Por qué: Cursor es el entorno mencionado en la prueba, pero la plataforma debe resistir cambios de APIs, pricing, modelos o capacidades. Cursor ejecuta agentes; la plataforma conserva los artefactos críticos fuera del runtime.">
+      <span class="pill">decisión</span>
+      <h3>D002 · Tratar Cursor como el primer Agent Runtime soportado, no como fuente de verdad ni como única opción.</h3>
+      <p>Por qué: Cursor es el entorno mencionado en la prueba, pero la plataforma debe resistir cambios de APIs, pricing, modelos o capacidades.</p>
+      <div class="defense">Cursor ejecuta agentes; la plataforma conserva los artefactos críticos fuera del runtime.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="D003 · Usar adapters para runtimes de agentes, GitHub y usage/costes. Por qué: Permite aislar integraciones externas y cambiar una pieza sin rediseñar el core. El adapter traduce una intención interna a la API o mecanismo concreto de cada herramienta.">
+      <span class="pill">decisión</span>
+      <h3>D003 · Usar adapters para runtimes de agentes, GitHub y usage/costes.</h3>
+      <p>Por qué: Permite aislar integraciones externas y cambiar una pieza sin rediseñar el core.</p>
+      <div class="defense">El adapter traduce una intención interna a la API o mecanismo concreto de cada herramienta.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="D004 · Guardar conocimiento versionable en GitHub. Por qué: GitHub ya ofrece historial, ramas, diffs, PRs, checks y revisión. GitHub es la fuente de verdad para artefactos que deben versionarse y revisarse.">
+      <span class="pill">decisión</span>
+      <h3>D004 · Guardar conocimiento versionable en GitHub.</h3>
+      <p>Por qué: GitHub ya ofrece historial, ramas, diffs, PRs, checks y revisión.</p>
+      <div class="defense">GitHub es la fuente de verdad para artefactos que deben versionarse y revisarse.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="D005 · Guardar estado operativo en una base de datos del orquestador. Por qué: Costes, métricas, locks, budgets, alertas y ejecuciones necesitan consultas, dashboards y estados vivos. GitHub guarda conocimiento versionable; la DB guarda operación viva.">
+      <span class="pill">decisión</span>
+      <h3>D005 · Guardar estado operativo en una base de datos del orquestador.</h3>
+      <p>Por qué: Costes, métricas, locks, budgets, alertas y ejecuciones necesitan consultas, dashboards y estados vivos.</p>
+      <div class="defense">GitHub guarda conocimiento versionable; la DB guarda operación viva.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="D006 · Persistir estado reconstruible, no memoria interna del agente. Por qué: No se puede asumir export/import robusto de sesiones de Cursor, VS Code o cualquier otro runtime. No porto la mente del agente; hago su trabajo reconstruible.">
+      <span class="pill">decisión</span>
+      <h3>D006 · Persistir estado reconstruible, no memoria interna del agente.</h3>
+      <p>Por qué: No se puede asumir export/import robusto de sesiones de Cursor, VS Code o cualquier otro runtime.</p>
+      <div class="defense">No porto la mente del agente; hago su trabajo reconstruible.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="D007 · Registrar el Agent Run Execution Context en cada ejecución. Por qué: No basta con saber la rama. Hay que saber dónde y cómo ejecutó realmente el agente. No solo quiero saber qué rama cambió; quiero saber dónde, con qué runtime, desde qué commit, con qué permisos y con qué modelo.">
+      <span class="pill">decisión</span>
+      <h3>D007 · Registrar el Agent Run Execution Context en cada ejecución.</h3>
+      <p>Por qué: No basta con saber la rama. Hay que saber dónde y cómo ejecutó realmente el agente.</p>
+      <div class="defense">No solo quiero saber qué rama cambió; quiero saber dónde, con qué runtime, desde qué commit, con qué permisos y con qué modelo.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="D008 · Usar worktrees o entornos aislados para ejecuciones de agentes cuando sea posible. Por qué: Permiten que varios agentes trabajen sobre ramas distintas sin pisar el working directory principal. Branch es la línea de cambios; worktree es la carpeta física donde esa rama se ejecuta.">
+      <span class="pill">decisión</span>
+      <h3>D008 · Usar worktrees o entornos aislados para ejecuciones de agentes cuando sea posible.</h3>
+      <p>Por qué: Permiten que varios agentes trabajen sobre ramas distintas sin pisar el working directory principal.</p>
+      <div class="defense">Branch es la línea de cambios; worktree es la carpeta física donde esa rama se ejecuta.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="D009 · Distinguir entre runtime, branch y execution_location. Por qué: Un agente puede ejecutar en local, worktree, remote SSH, cloud agent o GitHub-hosted. Runtime es la herramienta; branch es la línea Git; worktree/location es dónde se modifican realmente los archivos.">
+      <span class="pill">decisión</span>
+      <h3>D009 · Distinguir entre runtime, branch y execution_location.</h3>
+      <p>Por qué: Un agente puede ejecutar en local, worktree, remote SSH, cloud agent o GitHub-hosted.</p>
+      <div class="defense">Runtime es la herramienta; branch es la línea Git; worktree/location es dónde se modifican realmente los archivos.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="D010 · Aplicar un workflow plan-first. Por qué: Permite revisar intención, contexto, riesgos y alcance antes de que el agente toque código. Primero plan, luego aprobación proporcional al riesgo, después ejecución.">
+      <span class="pill">decisión</span>
+      <h3>D010 · Aplicar un workflow plan-first.</h3>
+      <p>Por qué: Permite revisar intención, contexto, riesgos y alcance antes de que el agente toque código.</p>
+      <div class="defense">Primero plan, luego aprobación proporcional al riesgo, después ejecución.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="D011 · Usar governance adaptable por riesgo. Por qué: Evita burocracia innecesaria en tareas simples y refuerza control en zonas críticas. No aplico el mismo proceso a documentación que a autenticación o infraestructura.">
+      <span class="pill">decisión</span>
+      <h3>D011 · Usar governance adaptable por riesgo.</h3>
+      <p>Por qué: Evita burocracia innecesaria en tareas simples y refuerza control en zonas críticas.</p>
+      <div class="defense">No aplico el mismo proceso a documentación que a autenticación o infraestructura.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="D012 · Priorizar recuperación determinista para código y RAG como apoyo textual. Por qué: El código tiene estructura: rutas, símbolos, imports, tests y dependencias suelen ser más fiables que embeddings puros. Para código priorizo recuperación determinista y análisis estructural; para conocimiento textual uso RAG como apoyo.">
+      <span class="pill">decisión</span>
+      <h3>D012 · Priorizar recuperación determinista para código y RAG como apoyo textual.</h3>
+      <p>Por qué: El código tiene estructura: rutas, símbolos, imports, tests y dependencias suelen ser más fiables que embeddings puros.</p>
+      <div class="defense">Para código priorizo recuperación determinista y análisis estructural; para conocimiento textual uso RAG como apoyo.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="D013 · Añadir Context Explainability en planes y run records. Por qué: Sin memoria interna portable, hay que explicar operacionalmente qué contexto se usó y por qué. No guardo chain-of-thought privada; guardo justificación operacional.">
+      <span class="pill">decisión</span>
+      <h3>D013 · Añadir Context Explainability en planes y run records.</h3>
+      <p>Por qué: Sin memoria interna portable, hay que explicar operacionalmente qué contexto se usó y por qué.</p>
+      <div class="defense">No guardo chain-of-thought privada; guardo justificación operacional.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="D014 · Tratar locks como detección de solape, no como garantía de prevención. Por qué: Los agentes pueden tocar archivos no previstos y los conflictos semánticos no siempre son textuales. No elimino conflictos; los hago visibles antes y los gestiono mejor.">
+      <span class="pill">decisión</span>
+      <h3>D014 · Tratar locks como detección de solape, no como garantía de prevención.</h3>
+      <p>Por qué: Los agentes pueden tocar archivos no previstos y los conflictos semánticos no siempre son textuales.</p>
+      <div class="defense">No elimino conflictos; los hago visibles antes y los gestiono mejor.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="D015 · Definir Integration Assistant como analizador de riesgo, no como decisor final. Por qué: Los conflictos semánticos complejos requieren criterio humano. El Integration Assistant reduce el espacio de revisión, pero no sustituye al humano.">
+      <span class="pill">decisión</span>
+      <h3>D015 · Definir Integration Assistant como analizador de riesgo, no como decisor final.</h3>
+      <p>Por qué: Los conflictos semánticos complejos requieren criterio humano.</p>
+      <div class="defense">El Integration Assistant reduce el espacio de revisión, pero no sustituye al humano.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="D016 · Usar Token Ledger con confidence_level. Por qué: La precisión de coste depende de la telemetría disponible en Cursor, runtime, proveedor o gateway. No prometo precisión donde la fuente no existe.">
+      <span class="pill">decisión</span>
+      <h3>D016 · Usar Token Ledger con confidence_level.</h3>
+      <p>Por qué: La precisión de coste depende de la telemetría disponible en Cursor, runtime, proveedor o gateway.</p>
+      <div class="defense">No prometo precisión donde la fuente no existe.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="D017 · Añadir Budget Guard. Por qué: El coste no debe medirse solo al final; debe condicionar la ejecución. El coste no solo se mide; condiciona ejecución.">
+      <span class="pill">decisión</span>
+      <h3>D017 · Añadir Budget Guard.</h3>
+      <p>Por qué: El coste no debe medirse solo al final; debe condicionar la ejecución.</p>
+      <div class="defense">El coste no solo se mide; condiciona ejecución.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="D018 · Diseñar modos degradados. Por qué: Adapters, APIs o agentes pueden fallar. Si falla automatización, degradamos a proceso manual controlado sin perder trazabilidad mínima.">
+      <span class="pill">decisión</span>
+      <h3>D018 · Diseñar modos degradados.</h3>
+      <p>Por qué: Adapters, APIs o agentes pueden fallar.</p>
+      <div class="defense">Si falla automatización, degradamos a proceso manual controlado sin perder trazabilidad mínima.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="D019 · Definir rollback, recovery e incident records como parte del flujo. Por qué: Los agentes pueden romper CI, main o introducir cambios no previstos. No evito todos los fallos; hago que sean recuperables y auditables.">
+      <span class="pill">decisión</span>
+      <h3>D019 · Definir rollback, recovery e incident records como parte del flujo.</h3>
+      <p>Por qué: Los agentes pueden romper CI, main o introducir cambios no previstos.</p>
+      <div class="defense">No evito todos los fallos; hago que sean recuperables y auditables.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="D020 · Medir calidad de plantillas mediante métricas de uso real. Por qué: Una plantilla buena debe reducir coste, drift, errores y tiempo de onboarding. Las plantillas son activos vivos que deben medirse y mejorarse.">
+      <span class="pill">decisión</span>
+      <h3>D020 · Medir calidad de plantillas mediante métricas de uso real.</h3>
+      <p>Por qué: Una plantilla buena debe reducir coste, drift, errores y tiempo de onboarding.</p>
+      <div class="defense">Las plantillas son activos vivos que deben medirse y mejorarse.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="D021 · Usar métricas como feedback para mejorar templates, skills y repo-map. Por qué: El sistema debe aprender operacionalmente de coste, drift, errores y rechazos. El feedback loop no sustituye owners; les da evidencia para mejorar.">
+      <span class="pill">decisión</span>
+      <h3>D021 · Usar métricas como feedback para mejorar templates, skills y repo-map.</h3>
+      <p>Por qué: El sistema debe aprender operacionalmente de coste, drift, errores y rechazos.</p>
+      <div class="defense">El feedback loop no sustituye owners; les da evidencia para mejorar.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="D022 · Construir un Audit Trail completo por cambio relevante. Por qué: En proyectos de cliente hay que explicar qué se hizo, quién aprobó, con qué contexto, qué cambió, qué tests pasaron y cuánto costó. Git dice qué cambió; el audit trail explica por qué, con qué contexto, quién lo aprobó y cuánto costó.">
+      <span class="pill">decisión</span>
+      <h3>D022 · Construir un Audit Trail completo por cambio relevante.</h3>
+      <p>Por qué: En proyectos de cliente hay que explicar qué se hizo, quién aprobó, con qué contexto, qué cambió, qué tests pasaron y cuánto costó.</p>
+      <div class="defense">Git dice qué cambió; el audit trail explica por qué, con qué contexto, quién lo aprobó y cuánto costó.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="D023 · Template Registry debe reutilizar conocimiento operativo, no solo scaffold. Por qué: El valor está en capturar estructura, rules, skills, docs, GitHub config, project-context y repo-map inicial. Una plantilla no reutiliza solo código; reutiliza conocimiento operativo.">
+      <span class="pill">decisión</span>
+      <h3>D023 · Template Registry debe reutilizar conocimiento operativo, no solo scaffold.</h3>
+      <p>Por qué: El valor está en capturar estructura, rules, skills, docs, GitHub config, project-context y repo-map inicial.</p>
+      <div class="defense">Una plantilla no reutiliza solo código; reutiliza conocimiento operativo.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="D024 · Todo flujo automatizado debe tener equivalente manual mínimo. Por qué: La plataforma debe seguir funcionando aunque fallen runtimes, adapters, APIs o usage. Perdemos automatización, no trazabilidad mínima.">
+      <span class="pill">decisión</span>
+      <h3>D024 · Todo flujo automatizado debe tener equivalente manual mínimo.</h3>
+      <p>Por qué: La plataforma debe seguir funcionando aunque fallen runtimes, adapters, APIs o usage.</p>
+      <div class="defense">Perdemos automatización, no trazabilidad mínima.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="D025 · Usar GitHub como fuente de artefactos versionables y DB/Object Store para telemetría cruda. Por qué: Evita contaminar el repo con run records crudos, sesiones, snapshots y logs de agentes. GitHub guarda artefactos revisables; la DB guarda operación viva.">
+      <span class="pill">decisión</span>
+      <h3>D025 · Usar GitHub como fuente de artefactos versionables y DB/Object Store para telemetría cruda.</h3>
+      <p>Por qué: Evita contaminar el repo con run records crudos, sesiones, snapshots y logs de agentes.</p>
+      <div class="defense">GitHub guarda artefactos revisables; la DB guarda operación viva.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="D026 · Sincronizar GitHub y DB mediante inbox pattern, idempotencia, event log y reconciliación periódica. Por qué: Los webhooks pueden fallar, llegar duplicados o llegar fuera de orden. El webhook acelera; la reconciliación garantiza.">
+      <span class="pill">decisión</span>
+      <h3>D026 · Sincronizar GitHub y DB mediante inbox pattern, idempotencia, event log y reconciliación periódica.</h3>
+      <p>Por qué: Los webhooks pueden fallar, llegar duplicados o llegar fuera de orden.</p>
+      <div class="defense">El webhook acelera; la reconciliación garantiza.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="D027 · Distinguir Orchestrated Mode y Observed Mode según capacidades reales del runtime. Por qué: Un adapter no puede inventar headless, usage granular o export de sesión. Adapters encapsulan capacidades; no las inventan.">
+      <span class="pill">decisión</span>
+      <h3>D027 · Distinguir Orchestrated Mode y Observed Mode según capacidades reales del runtime.</h3>
+      <p>Por qué: Un adapter no puede inventar headless, usage granular o export de sesión.</p>
+      <div class="defense">Adapters encapsulan capacidades; no las inventan.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="D028 · Definir run record mínimo obligatorio con estado quarantined si falta metadata crítica. Por qué: Sin campos mínimos no hay atribución, audit trail ni coste defendible. Sin run_id, task_id, base_sha y responsable no hay auditabilidad suficiente.">
+      <span class="pill">decisión</span>
+      <h3>D028 · Definir run record mínimo obligatorio con estado quarantined si falta metadata crítica.</h3>
+      <p>Por qué: Sin campos mínimos no hay atribución, audit trail ni coste defendible.</p>
+      <div class="defense">Sin run_id, task_id, base_sha y responsable no hay auditabilidad suficiente.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="D029 · Separar agent_id, agent_profile_id, runtime_id, model_id, provider_id, run_id, user_id y task_id. Por qué: Token Ledger y audit trail requieren atribución precisa de persona, tarea, runtime, modelo y ejecución. task_id agrupa trabajo; run_id identifica ejecución; agent_profile_id versiona configuración; runtime/model/provider explican cómo se ejecutó.">
+      <span class="pill">decisión</span>
+      <h3>D029 · Separar agent_id, agent_profile_id, runtime_id, model_id, provider_id, run_id, user_id y task_id.</h3>
+      <p>Por qué: Token Ledger y audit trail requieren atribución precisa de persona, tarea, runtime, modelo y ejecución.</p>
+      <div class="defense">task_id agrupa trabajo; run_id identifica ejecución; agent_profile_id versiona configuración; runtime/model/provider explican cómo se ejecutó.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="D030 · Modelar drift como score con tolerancias, allowlists, globs y bloqueos por zona crítica. Por qué: planned_files vs touched_files es demasiado binario y genera ruido con formatters/refactors. Drift no es binario; se calcula y se gobierna por riesgo.">
+      <span class="pill">decisión</span>
+      <h3>D030 · Modelar drift como score con tolerancias, allowlists, globs y bloqueos por zona crítica.</h3>
+      <p>Por qué: planned_files vs touched_files es demasiado binario y genera ruido con formatters/refactors.</p>
+      <div class="defense">Drift no es binario; se calcula y se gobierna por riesgo.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="D031 · Usar scheduling de integración por riesgo, SLO, cliente, módulo, dependencias y aging. Por qué: Una cola FIFO puede convertirse en cuello de botella o bloquear tareas críticas. Gobernar concurrencia no es bloquear; es priorizar con reglas explícitas.">
+      <span class="pill">decisión</span>
+      <h3>D031 · Usar scheduling de integración por riesgo, SLO, cliente, módulo, dependencias y aging.</h3>
+      <p>Por qué: Una cola FIFO puede convertirse en cuello de botella o bloquear tareas críticas.</p>
+      <div class="defense">Gobernar concurrencia no es bloquear; es priorizar con reglas explícitas.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="D032 · Distinguir coste macro, estimado, imputado y medido, con cierre contable mensual. Por qué: confidence_level no basta si no se reconcilia contra factura real. El coste exacto por tarea solo existe si la fuente da usage granular; si no, lo etiqueto como estimado o imputado.">
+      <span class="pill">decisión</span>
+      <h3>D032 · Distinguir coste macro, estimado, imputado y medido, con cierre contable mensual.</h3>
+      <p>Por qué: confidence_level no basta si no se reconcilia contra factura real.</p>
+      <div class="defense">El coste exacto por tarea solo existe si la fuente da usage granular; si no, lo etiqueto como estimado o imputado.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="D033 · Definir Integration Risk Score cuantificable. Por qué: Si el Integration Assistant no tiene criterios medibles, suena a humo. El Integration Assistant no decide por magia; calcula riesgo y escala.">
+      <span class="pill">decisión</span>
+      <h3>D033 · Definir Integration Risk Score cuantificable.</h3>
+      <p>Por qué: Si el Integration Assistant no tiene criterios medibles, suena a humo.</p>
+      <div class="defense">El Integration Assistant no decide por magia; calcula riesgo y escala.</div>
+    </article>
+    
+      </div>
+    </section>
+
+    <section id="riesgos">
+      <h2>7. Riesgos documentados</h2>
+      <div class="grid">
+        
+    <article class="card searchable" data-search="R001 · Cursor no expone APIs suficientes para sesiones, runs o usage granular. Impacto: Alto. Mitigación: Tratar Cursor como runtime, no como fuente de verdad. Usar adapters, estado reconstruible, captura de coste por niveles y modos degradados. No dependo de que Cursor exponga todo. Persisto artefactos propios y estables alrededor del trabajo del agente.">
+      <span class="pill">riesgo</span>
+      <h3>R001 · Cursor no expone APIs suficientes para sesiones, runs o usage granular.</h3>
+      <p>Impacto: Alto. Mitigación: Tratar Cursor como runtime, no como fuente de verdad. Usar adapters, estado reconstruible, captura de coste por niveles y modos degradados.</p>
+      <div class="defense">No dependo de que Cursor exponga todo. Persisto artefactos propios y estables alrededor del trabajo del agente.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="R002 · No se puede portar la memoria interna del agente. Impacto: Medio. Mitigación: Persistir estado reconstruible: plan, contexto usado, base_commit, decisiones, archivos tocados, tests, riesgos y siguiente paso. No porto la mente del agente. Hago su trabajo reconstruible.">
+      <span class="pill">riesgo</span>
+      <h3>R002 · No se puede portar la memoria interna del agente.</h3>
+      <p>Impacto: Medio. Mitigación: Persistir estado reconstruible: plan, contexto usado, base_commit, decisiones, archivos tocados, tests, riesgos y siguiente paso.</p>
+      <div class="defense">No porto la mente del agente. Hago su trabajo reconstruible.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="R003 · Conflictos semánticos no detectados por Git. Impacto: Alto. Mitigación: Drift checks, planned_files vs touched_files, static analysis, tests afectados, revisión de dependencias e Integration Assistant. Git detecta conflictos textuales. Mi propuesta añade mecanismos para detectar riesgos semánticos y escalar a humano.">
+      <span class="pill">riesgo</span>
+      <h3>R003 · Conflictos semánticos no detectados por Git.</h3>
+      <p>Impacto: Alto. Mitigación: Drift checks, planned_files vs touched_files, static analysis, tests afectados, revisión de dependencias e Integration Assistant.</p>
+      <div class="defense">Git detecta conflictos textuales. Mi propuesta añade mecanismos para detectar riesgos semánticos y escalar a humano.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="R004 · Coste por tarea impreciso. Impacto: Medio. Mitigación: Usar confidence_level: estimated, billing_correlated, runtime_measured, gateway_measured. No prometo precisión donde la fuente no existe. Hago explícito el nivel de confianza del dato.">
+      <span class="pill">riesgo</span>
+      <h3>R004 · Coste por tarea impreciso.</h3>
+      <p>Impacto: Medio. Mitigación: Usar confidence_level: estimated, billing_correlated, runtime_measured, gateway_measured.</p>
+      <div class="defense">No prometo precisión donde la fuente no existe. Hago explícito el nivel de confianza del dato.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="R005 · Governance excesiva ralentiza al equipo. Impacto: Medio. Mitigación: Aplicar perfiles Light, Standard y Strict según riesgo del cambio. No aplico el mismo proceso a un README que a autenticación o infraestructura.">
+      <span class="pill">riesgo</span>
+      <h3>R005 · Governance excesiva ralentiza al equipo.</h3>
+      <p>Impacto: Medio. Mitigación: Aplicar perfiles Light, Standard y Strict según riesgo del cambio.</p>
+      <div class="defense">No aplico el mismo proceso a un README que a autenticación o infraestructura.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="R006 · repo-map, plantillas, rules o skills quedan obsoletos. Impacto: Medio. Mitigación: Owners, versionado, estados de madurez, validación en CI, drift detection y métricas por plantilla. Las plantillas no son carpetas estáticas. Son activos operativos que deben medirse y mantenerse.">
+      <span class="pill">riesgo</span>
+      <h3>R006 · repo-map, plantillas, rules o skills quedan obsoletos.</h3>
+      <p>Impacto: Medio. Mitigación: Owners, versionado, estados de madurez, validación en CI, drift detection y métricas por plantilla.</p>
+      <div class="defense">Las plantillas no son carpetas estáticas. Son activos operativos que deben medirse y mantenerse.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="R007 · Adapters fallan o se desincronizan. Impacto: Alto. Mitigación: Definir modos degradados y fallback manual controlado. La plataforma debe degradar a proceso manual controlado, no romperse.">
+      <span class="pill">riesgo</span>
+      <h3>R007 · Adapters fallan o se desincronizan.</h3>
+      <p>Impacto: Alto. Mitigación: Definir modos degradados y fallback manual controlado.</p>
+      <div class="defense">La plataforma debe degradar a proceso manual controlado, no romperse.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="R008 · Integration Assistant se interpreta como resolución automática de conflictos. Impacto: Medio. Mitigación: Definirlo como Merge Risk Analyzer: detecta, prioriza, recomienda y escala a humano. El Integration Assistant reduce el espacio de revisión; no sustituye el criterio humano.">
+      <span class="pill">riesgo</span>
+      <h3>R008 · Integration Assistant se interpreta como resolución automática de conflictos.</h3>
+      <p>Impacto: Medio. Mitigación: Definirlo como Merge Risk Analyzer: detecta, prioriza, recomienda y escala a humano.</p>
+      <div class="defense">El Integration Assistant reduce el espacio de revisión; no sustituye el criterio humano.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="R009 · Feedback loop sin ownership real. Impacto: Medio. Mitigación: Asignar owners a templates/skills y revisar métricas de coste, drift, errores y PRs rechazadas. El feedback loop no automatiza mágicamente la mejora; genera señales accionables para owners.">
+      <span class="pill">riesgo</span>
+      <h3>R009 · Feedback loop sin ownership real.</h3>
+      <p>Impacto: Medio. Mitigación: Asignar owners a templates/skills y revisar métricas de coste, drift, errores y PRs rechazadas.</p>
+      <div class="defense">El feedback loop no automatiza mágicamente la mejora; genera señales accionables para owners.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="R010 · Colas largas de integración con muchos agentes. Impacto: Medio. Mitigación: Tareas pequeñas, branches cortas, priorización por riesgo, detección de solapes, límites por módulo y cola de integración. Escalar no significa dejar a todos los agentes trabajar libremente; significa controlar concurrencia, riesgo y coste.">
+      <span class="pill">riesgo</span>
+      <h3>R010 · Colas largas de integración con muchos agentes.</h3>
+      <p>Impacto: Medio. Mitigación: Tareas pequeñas, branches cortas, priorización por riesgo, detección de solapes, límites por módulo y cola de integración.</p>
+      <div class="defense">Escalar no significa dejar a todos los agentes trabajar libremente; significa controlar concurrencia, riesgo y coste.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="R011 · Contaminación del repo por telemetría de agentes. Impacto: Alto. Mitigación: Hacer .agent-workspace pointers-only y mover run records crudos, snapshots y sesiones a DB/Object Store. GitHub no es data lake; GitHub guarda artefactos versionables y punteros.">
+      <span class="pill">riesgo</span>
+      <h3>R011 · Contaminación del repo por telemetría de agentes.</h3>
+      <p>Impacto: Alto. Mitigación: Hacer .agent-workspace pointers-only y mover run records crudos, snapshots y sesiones a DB/Object Store.</p>
+      <div class="defense">GitHub no es data lake; GitHub guarda artefactos versionables y punteros.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="R012 · Desincronización GitHub ↔ DB. Impacto: Alto. Mitigación: Inbox pattern, idempotencia, event log, reconciliación periódica, polling y replay. No confío solo en webhooks; reconcilio contra GitHub como red de seguridad.">
+      <span class="pill">riesgo</span>
+      <h3>R012 · Desincronización GitHub ↔ DB.</h3>
+      <p>Impacto: Alto. Mitigación: Inbox pattern, idempotencia, event log, reconciliación periódica, polling y replay.</p>
+      <div class="defense">No confío solo en webhooks; reconcilio contra GitHub como red de seguridad.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="R013 · Adapters vistos como portabilidad completa. Impacto: Medio. Mitigación: Distinguir Orchestrated Mode y Observed Mode. Adapters encapsulan capacidades; no las crean.">
+      <span class="pill">riesgo</span>
+      <h3>R013 · Adapters vistos como portabilidad completa.</h3>
+      <p>Impacto: Medio. Mitigación: Distinguir Orchestrated Mode y Observed Mode.</p>
+      <div class="defense">Adapters encapsulan capacidades; no las crean.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="R014 · Modo degradado sin run record mínimo suficiente. Impacto: Alto. Mitigación: Schema obligatorio, estado quarantined y bloqueo/review en zonas críticas. Modo degradado no significa sin control.">
+      <span class="pill">riesgo</span>
+      <h3>R014 · Modo degradado sin run record mínimo suficiente.</h3>
+      <p>Impacto: Alto. Mitigación: Schema obligatorio, estado quarantined y bloqueo/review en zonas críticas.</p>
+      <div class="defense">Modo degradado no significa sin control.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="R015 · Drift detection demasiado ruidoso. Impacto: Medio. Mitigación: Drift score con tolerancias, allowlists, globs y bloqueos por rutas críticas. Drift no es binario; se gobierna por riesgo.">
+      <span class="pill">riesgo</span>
+      <h3>R015 · Drift detection demasiado ruidoso.</h3>
+      <p>Impacto: Medio. Mitigación: Drift score con tolerancias, allowlists, globs y bloqueos por rutas críticas.</p>
+      <div class="defense">Drift no es binario; se gobierna por riesgo.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="R016 · Coste por tarea no reconciliado contra factura real. Impacto: Medio. Mitigación: Monthly cost closing y clasificación estimated/imputed/measured. No presento coste imputado como medido.">
+      <span class="pill">riesgo</span>
+      <h3>R016 · Coste por tarea no reconciliado contra factura real.</h3>
+      <p>Impacto: Medio. Mitigación: Monthly cost closing y clasificación estimated/imputed/measured.</p>
+      <div class="defense">No presento coste imputado como medido.</div>
+    </article>
+    
+      </div>
+    </section>
+
+    <section id="preguntas">
+      <h2>8. Preguntas de defensa</h2>
+      <div class="grid">
+        
+    <article class="card searchable" data-search="Q001 · ¿Qué diferencia esto de usar GitHub + Cursor manualmente? GitHub + Cursor manualmente puede servir para una persona, pero no garantiza contexto compartido, planes versionados, run records, budgets, audit trail, detección de drift ni coste atribuible por tarea o proyecto. No sustituyo GitHub ni Cursor. Los convierto en parte de un proceso gobernado.">
+      <span class="pill">pregunta</span>
+      <h3>Q001 · ¿Qué diferencia esto de usar GitHub + Cursor manualmente?</h3>
+      <p>GitHub + Cursor manualmente puede servir para una persona, pero no garantiza contexto compartido, planes versionados, run records, budgets, audit trail, detección de drift ni coste atribuible por tarea o proyecto.</p>
+      <div class="defense">No sustituyo GitHub ni Cursor. Los convierto en parte de un proceso gobernado.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="Q002 · ¿Qué pasa si Cursor no permite exportar sesiones? No dependo de exportar sesiones. Persisto estado reconstruible: plan aprobado, base_commit, contexto usado, decisiones explícitas, archivos tocados, tests ejecutados, errores, riesgos y siguiente paso. No porto la memoria interna del agente. Hago su trabajo reconstruible.">
+      <span class="pill">pregunta</span>
+      <h3>Q002 · ¿Qué pasa si Cursor no permite exportar sesiones?</h3>
+      <p>No dependo de exportar sesiones. Persisto estado reconstruible: plan aprobado, base_commit, contexto usado, decisiones explícitas, archivos tocados, tests ejecutados, errores, riesgos y siguiente paso.</p>
+      <div class="defense">No porto la memoria interna del agente. Hago su trabajo reconstruible.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="Q003 · ¿Eso sustituye el reasoning interno del agente? No. Capturo evidencia operacional: inputs relevantes, contexto seleccionado, plan, decisiones explícitas, diff, tests, resultado, coste y riesgos. No prometo capturar chain-of-thought privada. Para handoff y auditoría de proceso, la evidencia operacional es más estable que depender de memoria privada.">
+      <span class="pill">pregunta</span>
+      <h3>Q003 · ¿Eso sustituye el reasoning interno del agente?</h3>
+      <p>No. Capturo evidencia operacional: inputs relevantes, contexto seleccionado, plan, decisiones explícitas, diff, tests, resultado, coste y riesgos. No prometo capturar chain-of-thought privada.</p>
+      <div class="defense">Para handoff y auditoría de proceso, la evidencia operacional es más estable que depender de memoria privada.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="Q004 · ¿Qué pasa si Cursor no da tokens por tarea? El Token Ledger usa niveles de confianza: estimated, billing_correlated, runtime_measured y gateway_measured. Si no hay granularidad fina, se empieza con estimación y metadata obligatoria. No prometo precisión donde la fuente no existe.">
+      <span class="pill">pregunta</span>
+      <h3>Q004 · ¿Qué pasa si Cursor no da tokens por tarea?</h3>
+      <p>El Token Ledger usa niveles de confianza: estimated, billing_correlated, runtime_measured y gateway_measured. Si no hay granularidad fina, se empieza con estimación y metadata obligatoria.</p>
+      <div class="defense">No prometo precisión donde la fuente no existe.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="Q005 · ¿Cómo funcionaría un gateway BYOK? Solo como fase avanzada. El runtime usaría una clave o endpoint controlado por Annorak. El gateway mediría tokens, aplicaría budgets, registraría coste y reenviaría al proveedor. No asumo que sea viable para todas las funciones de Cursor sin validación. Gateway es opción de control fuerte, no requisito inicial.">
+      <span class="pill">pregunta</span>
+      <h3>Q005 · ¿Cómo funcionaría un gateway BYOK?</h3>
+      <p>Solo como fase avanzada. El runtime usaría una clave o endpoint controlado por Annorak. El gateway mediría tokens, aplicaría budgets, registraría coste y reenviaría al proveedor. No asumo que sea viable para todas las funciones de Cursor sin validación.</p>
+      <div class="defense">Gateway es opción de control fuerte, no requisito inicial.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="Q006 · ¿El Integration Assistant resuelve conflictos? No. Detecta PRs solapadas, revisa run records, compara diffs, revisa tests, propone orden de merge, marca riesgos y escala a humano en zonas críticas. Reduce el espacio de revisión; no sustituye el criterio humano.">
+      <span class="pill">pregunta</span>
+      <h3>Q006 · ¿El Integration Assistant resuelve conflictos?</h3>
+      <p>No. Detecta PRs solapadas, revisa run records, compara diffs, revisa tests, propone orden de merge, marca riesgos y escala a humano en zonas críticas.</p>
+      <div class="defense">Reduce el espacio de revisión; no sustituye el criterio humano.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="Q007 · ¿Las ramas y PRs solucionan conflictos? No. Las ramas y PRs canalizan el conflicto, pero Git solo detecta conflictos textuales. Por eso añado drift checks, planned_files vs touched_files, static analysis, tests afectados y revisión humana en zonas críticas. No prometo eliminar conflictos; prometo detectarlos antes y gestionarlos mejor.">
+      <span class="pill">pregunta</span>
+      <h3>Q007 · ¿Las ramas y PRs solucionan conflictos?</h3>
+      <p>No. Las ramas y PRs canalizan el conflicto, pero Git solo detecta conflictos textuales. Por eso añado drift checks, planned_files vs touched_files, static analysis, tests afectados y revisión humana en zonas críticas.</p>
+      <div class="defense">No prometo eliminar conflictos; prometo detectarlos antes y gestionarlos mejor.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="Q008 · ¿Qué es drift? Drift es la diferencia entre el contexto sobre el que el agente planificó y el estado actual del repo. Si main cambia desde el base_commit y afecta al módulo trabajado, el plan puede quedar desactualizado. El plan debe revalidarse si cambia el contexto base.">
+      <span class="pill">pregunta</span>
+      <h3>Q008 · ¿Qué es drift?</h3>
+      <p>Drift es la diferencia entre el contexto sobre el que el agente planificó y el estado actual del repo. Si main cambia desde el base_commit y afecta al módulo trabajado, el plan puede quedar desactualizado.</p>
+      <div class="defense">El plan debe revalidarse si cambia el contexto base.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="Q009 · ¿Qué es drift invisible? Es un cambio no previsto que no genera conflicto textual evidente pero puede afectar funcionalidad: refactors no declarados, cambios de imports, dependencias nuevas, contratos internos modificados o code smells. Se detecta con planned vs touched files, static analysis, tests afectados y revisión de dependencias.">
+      <span class="pill">pregunta</span>
+      <h3>Q009 · ¿Qué es drift invisible?</h3>
+      <p>Es un cambio no previsto que no genera conflicto textual evidente pero puede afectar funcionalidad: refactors no declarados, cambios de imports, dependencias nuevas, contratos internos modificados o code smells.</p>
+      <div class="defense">Se detecta con planned vs touched files, static analysis, tests afectados y revisión de dependencias.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="Q010 · ¿No es demasiada burocracia? No si la governance es adaptable. Documentación usa flujo ligero; bugs pequeños usan plan breve; lógica de negocio requiere plan y tests; auth, seguridad o infra requieren aprobación fuerte. No aplico el mismo proceso a un README que a autenticación.">
+      <span class="pill">pregunta</span>
+      <h3>Q010 · ¿No es demasiada burocracia?</h3>
+      <p>No si la governance es adaptable. Documentación usa flujo ligero; bugs pequeños usan plan breve; lógica de negocio requiere plan y tests; auth, seguridad o infra requieren aprobación fuerte.</p>
+      <div class="defense">No aplico el mismo proceso a un README que a autenticación.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="Q011 · ¿Por qué GitHub y base de datos? GitHub guarda conocimiento versionable: código, planes, decisions, rules, skills, PRs, diffs y checks. La base de datos guarda estado operativo: ejecuciones, costes, métricas, solapes, budgets y dashboards. GitHub para historia y revisión; DB para operación y métricas.">
+      <span class="pill">pregunta</span>
+      <h3>Q011 · ¿Por qué GitHub y base de datos?</h3>
+      <p>GitHub guarda conocimiento versionable: código, planes, decisions, rules, skills, PRs, diffs y checks. La base de datos guarda estado operativo: ejecuciones, costes, métricas, solapes, budgets y dashboards.</p>
+      <div class="defense">GitHub para historia y revisión; DB para operación y métricas.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="Q012 · ¿Qué pasa si falla un adapter? El sistema entra en modo degradado. Si falla Cursor, trabajo manual con run record mínimo. Si falla usage, coste estimated. Si falla Integration Assistant, checklist manual de solape/drift. Se pierde automatización, no proceso ni trazabilidad mínima.">
+      <span class="pill">pregunta</span>
+      <h3>Q012 · ¿Qué pasa si falla un adapter?</h3>
+      <p>El sistema entra en modo degradado. Si falla Cursor, trabajo manual con run record mínimo. Si falla usage, coste estimated. Si falla Integration Assistant, checklist manual de solape/drift.</p>
+      <div class="defense">Se pierde automatización, no proceso ni trazabilidad mínima.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="Q013 · ¿Qué componente es imprescindible? El núcleo mínimo es Template Registry, plan-first workflow, run record, GitHub PR flow y Token Ledger con confidence_level. Lo demás puede madurar por fases.">
+      <span class="pill">pregunta</span>
+      <h3>Q013 · ¿Qué componente es imprescindible?</h3>
+      <p>El núcleo mínimo es Template Registry, plan-first workflow, run record, GitHub PR flow y Token Ledger con confidence_level.</p>
+      <div class="defense">Lo demás puede madurar por fases.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="Q014 · ¿Por qué no guardar todo en GitHub? Porque GitHub no es ideal para métricas operativas, locks activos, presupuestos, alertas, dashboards o agregados de coste. Es mejor para artefactos versionables. No todo estado vivo debe versionarse en Git.">
+      <span class="pill">pregunta</span>
+      <h3>Q014 · ¿Por qué no guardar todo en GitHub?</h3>
+      <p>Porque GitHub no es ideal para métricas operativas, locks activos, presupuestos, alertas, dashboards o agregados de coste. Es mejor para artefactos versionables.</p>
+      <div class="defense">No todo estado vivo debe versionarse en Git.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="Q015 · ¿Por qué no guardar todo en base de datos? Porque perderíamos ramas, PRs, diffs, reviews y auditoría técnica natural de GitHub. Los artefactos que afectan al proyecto deben versionarse junto al repo. La DB no debe reemplazar a GitHub.">
+      <span class="pill">pregunta</span>
+      <h3>Q015 · ¿Por qué no guardar todo en base de datos?</h3>
+      <p>Porque perderíamos ramas, PRs, diffs, reviews y auditoría técnica natural de GitHub. Los artefactos que afectan al proyecto deben versionarse junto al repo.</p>
+      <div class="defense">La DB no debe reemplazar a GitHub.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="Q016 · ¿Cómo haces rollback? Con PRs y Git como base: revert PR, rollback plan en cambios críticos, incident record si rompe CI/main, forced human review y replan obligatorio si drift alto. No evito todos los fallos; hago que sean recuperables y auditables.">
+      <span class="pill">pregunta</span>
+      <h3>Q016 · ¿Cómo haces rollback?</h3>
+      <p>Con PRs y Git como base: revert PR, rollback plan en cambios críticos, incident record si rompe CI/main, forced human review y replan obligatorio si drift alto.</p>
+      <div class="defense">No evito todos los fallos; hago que sean recuperables y auditables.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="Q017 · ¿Quién mantiene plantillas y skills? Cada plantilla debe tener owner, versión, estado de madurez y métricas de uso. Las métricas de coste, drift, errores y PRs rechazadas alimentan revisiones periódicas. Las plantillas son activos vivos, no carpetas estáticas.">
+      <span class="pill">pregunta</span>
+      <h3>Q017 · ¿Quién mantiene plantillas y skills?</h3>
+      <p>Cada plantilla debe tener owner, versión, estado de madurez y métricas de uso. Las métricas de coste, drift, errores y PRs rechazadas alimentan revisiones periódicas.</p>
+      <div class="defense">Las plantillas son activos vivos, no carpetas estáticas.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="Q018 · ¿Cómo sabes que una plantilla es buena? Por métricas: bajo coste medio por tarea, pocos drift warnings, pocos archivos fuera de plan, menor tiempo de onboarding, menos PRs rechazadas y menos conflictos por módulo. La calidad de plantilla se mide por uso real.">
+      <span class="pill">pregunta</span>
+      <h3>Q018 · ¿Cómo sabes que una plantilla es buena?</h3>
+      <p>Por métricas: bajo coste medio por tarea, pocos drift warnings, pocos archivos fuera de plan, menor tiempo de onboarding, menos PRs rechazadas y menos conflictos por módulo.</p>
+      <div class="defense">La calidad de plantilla se mide por uso real.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="Q019 · ¿Cómo se evita que repo-map quede obsoleto? Con validación automática: generación en CI, check de repo-map, advertencias si cambian módulos críticos, notificación a owner y required check si cambia estructura sensible. No se deja a disciplina manual.">
+      <span class="pill">pregunta</span>
+      <h3>Q019 · ¿Cómo se evita que repo-map quede obsoleto?</h3>
+      <p>Con validación automática: generación en CI, check de repo-map, advertencias si cambian módulos críticos, notificación a owner y required check si cambia estructura sensible.</p>
+      <div class="defense">No se deja a disciplina manual.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="Q020 · ¿Por qué context discovery y no solo RAG? Porque el código tiene estructura. Para código uso rutas, símbolos, imports, dependencias, tests y CODEOWNERS. RAG lo dejo como apoyo para documentación, decisiones históricas y contexto textual. Para código, recuperación determinista y análisis estructural; para texto, RAG como apoyo.">
+      <span class="pill">pregunta</span>
+      <h3>Q020 · ¿Por qué context discovery y no solo RAG?</h3>
+      <p>Porque el código tiene estructura. Para código uso rutas, símbolos, imports, dependencias, tests y CODEOWNERS. RAG lo dejo como apoyo para documentación, decisiones históricas y contexto textual.</p>
+      <div class="defense">Para código, recuperación determinista y análisis estructural; para texto, RAG como apoyo.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="Q021 · ¿Cómo escalas con muchos agentes? No dejando que todos trabajen libremente. Se escala con tareas pequeñas, branches cortas, base_commit, detección de solapes, cola de integración, governance por riesgo y límites por módulo. Escalar agentes exige controlar concurrencia, riesgo y coste.">
+      <span class="pill">pregunta</span>
+      <h3>Q021 · ¿Cómo escalas con muchos agentes?</h3>
+      <p>No dejando que todos trabajen libremente. Se escala con tareas pequeñas, branches cortas, base_commit, detección de solapes, cola de integración, governance por riesgo y límites por módulo.</p>
+      <div class="defense">Escalar agentes exige controlar concurrencia, riesgo y coste.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="Q022 · ¿Qué pasa si hay colas largas de integración? Se prioriza por riesgo, impacto y dependencia. PRs de bajo riesgo entran rápido; PRs solapadas entran en cola; PRs críticas requieren revisión reforzada; PRs con drift alto requieren replan. La cola no es FIFO simple; se prioriza por riesgo e impacto.">
+      <span class="pill">pregunta</span>
+      <h3>Q022 · ¿Qué pasa si hay colas largas de integración?</h3>
+      <p>Se prioriza por riesgo, impacto y dependencia. PRs de bajo riesgo entran rápido; PRs solapadas entran en cola; PRs críticas requieren revisión reforzada; PRs con drift alto requieren replan.</p>
+      <div class="defense">La cola no es FIFO simple; se prioriza por riesgo e impacto.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="Q023 · ¿Cómo controlas el coste antes de que se dispare? Con Budget Guard: budget por proyecto y tarea, alerta al 70%, aprobación extra al 90%, bloqueo o escalado al 100%, límite de reintentos, límite de contexto y política de modelo por riesgo. El coste no solo se mide; condiciona ejecución.">
+      <span class="pill">pregunta</span>
+      <h3>Q023 · ¿Cómo controlas el coste antes de que se dispare?</h3>
+      <p>Con Budget Guard: budget por proyecto y tarea, alerta al 70%, aprobación extra al 90%, bloqueo o escalado al 100%, límite de reintentos, límite de contexto y política de modelo por riesgo.</p>
+      <div class="defense">El coste no solo se mide; condiciona ejecución.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="Q024 · ¿Qué pasa si los proveedores cambian precios? El Token Ledger usa una tabla de precios por provider/model con validez temporal. Permite atribuir coste por periodo, comparar modelos y mantener histórico. El sistema es proveedor-agnóstico.">
+      <span class="pill">pregunta</span>
+      <h3>Q024 · ¿Qué pasa si los proveedores cambian precios?</h3>
+      <p>El Token Ledger usa una tabla de precios por provider/model con validez temporal. Permite atribuir coste por periodo, comparar modelos y mantener histórico.</p>
+      <div class="defense">El sistema es proveedor-agnóstico.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="Q025 · ¿Cuál es el mayor riesgo de tu propuesta? Prometer más integración de la que Cursor permite. Por eso diseño con adapters, modos degradados, estado reconstruible y confidence_level en costes. El diseño asume incertidumbre técnica y la gestiona.">
+      <span class="pill">pregunta</span>
+      <h3>Q025 · ¿Cuál es el mayor riesgo de tu propuesta?</h3>
+      <p>Prometer más integración de la que Cursor permite. Por eso diseño con adapters, modos degradados, estado reconstruible y confidence_level en costes.</p>
+      <div class="defense">El diseño asume incertidumbre técnica y la gestiona.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="Q026 · ¿No estás convirtiendo GitHub en un data lake de telemetría? No. .agent-workspace es pointers-only. GitHub guarda planes, decisiones y punteros verificables. Run records crudos, sesiones, snapshots, drift raw y coste viven en DB/Object Store. GitHub guarda artefactos versionables; la DB guarda operación viva.">
+      <span class="pill">pregunta</span>
+      <h3>Q026 · ¿No estás convirtiendo GitHub en un data lake de telemetría?</h3>
+      <p>No. .agent-workspace es pointers-only. GitHub guarda planes, decisiones y punteros verificables. Run records crudos, sesiones, snapshots, drift raw y coste viven en DB/Object Store.</p>
+      <div class="defense">GitHub guarda artefactos versionables; la DB guarda operación viva.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="Q027 · ¿Cómo sincronizas GitHub y la DB? Con webhooks persistidos mediante inbox pattern, idempotencia por delivery_id, event log, reconciliación periódica contra GitHub API, polling de respaldo y replay. El webhook acelera; la reconciliación garantiza.">
+      <span class="pill">pregunta</span>
+      <h3>Q027 · ¿Cómo sincronizas GitHub y la DB?</h3>
+      <p>Con webhooks persistidos mediante inbox pattern, idempotencia por delivery_id, event log, reconciliación periódica contra GitHub API, polling de respaldo y replay.</p>
+      <div class="defense">El webhook acelera; la reconciliación garantiza.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="Q028 · ¿Un adapter garantiza que puedes cambiar Cursor por otro runtime? No. Un adapter encapsula integración, pero no inventa capacidades. Si falta headless, usage o export, el modelo operativo degrada a observado o estimated. Adapters encapsulan capacidades; no las crean.">
+      <span class="pill">pregunta</span>
+      <h3>Q028 · ¿Un adapter garantiza que puedes cambiar Cursor por otro runtime?</h3>
+      <p>No. Un adapter encapsula integración, pero no inventa capacidades. Si falta headless, usage o export, el modelo operativo degrada a observado o estimated.</p>
+      <div class="defense">Adapters encapsulan capacidades; no las crean.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="Q029 · ¿Qué es el modo observado? Es cuando el runtime no permite orquestación programática completa. El humano dispara el agente y la plataforma observa GitHub, PRs, checks, run record mínimo y coste estimado/imputado. Si no puedo orquestar, observo y mantengo trazabilidad mínima.">
+      <span class="pill">pregunta</span>
+      <h3>Q029 · ¿Qué es el modo observado?</h3>
+      <p>Es cuando el runtime no permite orquestación programática completa. El humano dispara el agente y la plataforma observa GitHub, PRs, checks, run record mínimo y coste estimado/imputado.</p>
+      <div class="defense">Si no puedo orquestar, observo y mantengo trazabilidad mínima.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="Q030 · ¿Qué campos mínimos exige un run record? run_id, task_id, user_id, agent_profile_id, runtime_id, model_id, provider_id, repo, base_sha, started_at, status, mode y plan_ref. Sin metadata mínima no hay atribución ni auditabilidad.">
+      <span class="pill">pregunta</span>
+      <h3>Q030 · ¿Qué campos mínimos exige un run record?</h3>
+      <p>run_id, task_id, user_id, agent_profile_id, runtime_id, model_id, provider_id, repo, base_sha, started_at, status, mode y plan_ref.</p>
+      <div class="defense">Sin metadata mínima no hay atribución ni auditabilidad.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="Q031 · ¿Qué pasa si falta metadata mínima? El run queda quarantined. No entra en métricas definitivas ni coste medido y puede bloquear merge si afecta a zonas críticas, salvo override humano justificado. Modo degradado no significa sin control.">
+      <span class="pill">pregunta</span>
+      <h3>Q031 · ¿Qué pasa si falta metadata mínima?</h3>
+      <p>El run queda quarantined. No entra en métricas definitivas ni coste medido y puede bloquear merge si afecta a zonas críticas, salvo override humano justificado.</p>
+      <div class="defense">Modo degradado no significa sin control.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="Q032 · ¿Qué diferencia hay entre agent_id y agent_profile_id? agent_profile_id es la configuración versionada: prompt, tools y policy. agent_id es la instancia lógica/efímera de agente en una ejecución concreta. Perfil versiona configuración; agent_id identifica instancia.">
+      <span class="pill">pregunta</span>
+      <h3>Q032 · ¿Qué diferencia hay entre agent_id y agent_profile_id?</h3>
+      <p>agent_profile_id es la configuración versionada: prompt, tools y policy. agent_id es la instancia lógica/efímera de agente en una ejecución concreta.</p>
+      <div class="defense">Perfil versiona configuración; agent_id identifica instancia.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="Q033 · ¿Cómo evitas que drift detection genere ruido? Con tolerancias, allowlists, globs, generated files permitidos, formatters tolerados, scoring por riesgo y bloqueo solo en rutas críticas o cambios no autorizados. Drift no es binario; se gobierna por riesgo.">
+      <span class="pill">pregunta</span>
+      <h3>Q033 · ¿Cómo evitas que drift detection genere ruido?</h3>
+      <p>Con tolerancias, allowlists, globs, generated files permitidos, formatters tolerados, scoring por riesgo y bloqueo solo en rutas críticas o cambios no autorizados.</p>
+      <div class="defense">Drift no es binario; se gobierna por riesgo.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="Q034 · ¿Cómo priorizas la cola de integración? No uso FIFO simple. Priorizo por risk_score, SLO restante, tier de cliente, criticidad del módulo, dependencias y aging para evitar starvation. Gobernar concurrencia es priorizar explícitamente.">
+      <span class="pill">pregunta</span>
+      <h3>Q034 · ¿Cómo priorizas la cola de integración?</h3>
+      <p>No uso FIFO simple. Priorizo por risk_score, SLO restante, tier de cliente, criticidad del módulo, dependencias y aging para evitar starvation.</p>
+      <div class="defense">Gobernar concurrencia es priorizar explícitamente.</div>
+    </article>
+    
+
+    <article class="card searchable" data-search="Q035 · ¿Cómo defiendes coste por tarea si no hay usage granular? Distingo coste macro fiable, coste estimado, coste imputado y coste medido. Nunca presento imputado como medido y reconcilio mensualmente contra factura real. El coste exacto por tarea solo existe si la fuente da granularidad.">
+      <span class="pill">pregunta</span>
+      <h3>Q035 · ¿Cómo defiendes coste por tarea si no hay usage granular?</h3>
+      <p>Distingo coste macro fiable, coste estimado, coste imputado y coste medido. Nunca presento imputado como medido y reconcilio mensualmente contra factura real.</p>
+      <div class="defense">El coste exacto por tarea solo existe si la fuente da granularidad.</div>
+    </article>
+    
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const search = document.getElementById("search");
+    search.addEventListener("input", () => {
+      const q = search.value.toLowerCase().trim();
+      document.querySelectorAll(".searchable").forEach(el => {
+        const text = (el.dataset.search + " " + el.innerText).toLowerCase();
+        el.classList.toggle("hidden", q && !text.includes(q));
+      });
+    });
+  </script>
+</body>
+</html>

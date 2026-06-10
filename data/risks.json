@@ -1,0 +1,130 @@
+[
+  {
+    "id": "R001",
+    "risk": "Cursor no expone APIs suficientes para sesiones, runs o usage granular.",
+    "impact": "Alto",
+    "why_it_matters": "Si la plataforma depende de datos que Cursor no expone, el diseño se vuelve frágil.",
+    "mitigation": "Tratar Cursor como runtime, no como fuente de verdad. Usar adapters, estado reconstruible, captura de coste por niveles y modos degradados.",
+    "defense_line": "No dependo de que Cursor exponga todo. Persisto artefactos propios y estables alrededor del trabajo del agente."
+  },
+  {
+    "id": "R002",
+    "risk": "No se puede portar la memoria interna del agente.",
+    "impact": "Medio",
+    "why_it_matters": "Otro desarrollador podría no heredar todo el razonamiento o contexto implícito de una sesión previa.",
+    "mitigation": "Persistir estado reconstruible: plan, contexto usado, base_commit, decisiones, archivos tocados, tests, riesgos y siguiente paso.",
+    "defense_line": "No porto la mente del agente. Hago su trabajo reconstruible."
+  },
+  {
+    "id": "R003",
+    "risk": "Conflictos semánticos no detectados por Git.",
+    "impact": "Alto",
+    "why_it_matters": "Dos PRs pueden no tener conflicto textual y aun así romper una regla funcional común.",
+    "mitigation": "Drift checks, planned_files vs touched_files, static analysis, tests afectados, revisión de dependencias e Integration Assistant.",
+    "defense_line": "Git detecta conflictos textuales. Mi propuesta añade mecanismos para detectar riesgos semánticos y escalar a humano."
+  },
+  {
+    "id": "R004",
+    "risk": "Coste por tarea impreciso.",
+    "impact": "Medio",
+    "why_it_matters": "Si Cursor o el proveedor no dan usage granular, no se puede atribuir coste exacto a una tarea desde el día uno.",
+    "mitigation": "Usar confidence_level: estimated, billing_correlated, runtime_measured, gateway_measured.",
+    "defense_line": "No prometo precisión donde la fuente no existe. Hago explícito el nivel de confianza del dato."
+  },
+  {
+    "id": "R005",
+    "risk": "Governance excesiva ralentiza al equipo.",
+    "impact": "Medio",
+    "why_it_matters": "Si todo requiere el mismo nivel de aprobación, el sistema puede convertirse en burocracia.",
+    "mitigation": "Aplicar perfiles Light, Standard y Strict según riesgo del cambio.",
+    "defense_line": "No aplico el mismo proceso a un README que a autenticación o infraestructura."
+  },
+  {
+    "id": "R006",
+    "risk": "repo-map, plantillas, rules o skills quedan obsoletos.",
+    "impact": "Medio",
+    "why_it_matters": "El agente puede recibir contexto incorrecto y tomar malas decisiones.",
+    "mitigation": "Owners, versionado, estados de madurez, validación en CI, drift detection y métricas por plantilla.",
+    "defense_line": "Las plantillas no son carpetas estáticas. Son activos operativos que deben medirse y mantenerse."
+  },
+  {
+    "id": "R007",
+    "risk": "Adapters fallan o se desincronizan.",
+    "impact": "Alto",
+    "why_it_matters": "Si falla CursorAdapter, GitHubAdapter o UsageAdapter, se puede perder automatización o trazabilidad parcial.",
+    "mitigation": "Definir modos degradados y fallback manual controlado.",
+    "defense_line": "La plataforma debe degradar a proceso manual controlado, no romperse."
+  },
+  {
+    "id": "R008",
+    "risk": "Integration Assistant se interpreta como resolución automática de conflictos.",
+    "impact": "Medio",
+    "why_it_matters": "Vender resolución automática de conflictos semánticos sería poco realista.",
+    "mitigation": "Definirlo como Merge Risk Analyzer: detecta, prioriza, recomienda y escala a humano.",
+    "defense_line": "El Integration Assistant reduce el espacio de revisión; no sustituye el criterio humano."
+  },
+  {
+    "id": "R009",
+    "risk": "Feedback loop sin ownership real.",
+    "impact": "Medio",
+    "why_it_matters": "Las métricas no mejoran plantillas por sí solas si nadie es responsable.",
+    "mitigation": "Asignar owners a templates/skills y revisar métricas de coste, drift, errores y PRs rechazadas.",
+    "defense_line": "El feedback loop no automatiza mágicamente la mejora; genera señales accionables para owners."
+  },
+  {
+    "id": "R010",
+    "risk": "Colas largas de integración con muchos agentes.",
+    "impact": "Medio",
+    "why_it_matters": "Muchos PRs concurrentes pueden crear congestión y ralentizar al equipo.",
+    "mitigation": "Tareas pequeñas, branches cortas, priorización por riesgo, detección de solapes, límites por módulo y cola de integración.",
+    "defense_line": "Escalar no significa dejar a todos los agentes trabajar libremente; significa controlar concurrencia, riesgo y coste."
+  },
+  {
+    "id": "R011",
+    "risk": "Contaminación del repo por telemetría de agentes.",
+    "impact": "Alto",
+    "why_it_matters": ".agent-workspace puede crecer rápido y generar ruido en PRs, diffs y revisiones.",
+    "mitigation": "Hacer .agent-workspace pointers-only y mover run records crudos, snapshots y sesiones a DB/Object Store.",
+    "defense_line": "GitHub no es data lake; GitHub guarda artefactos versionables y punteros."
+  },
+  {
+    "id": "R012",
+    "risk": "Desincronización GitHub ↔ DB.",
+    "impact": "Alto",
+    "why_it_matters": "Webhooks pueden fallar, duplicarse o llegar fuera de orden.",
+    "mitigation": "Inbox pattern, idempotencia, event log, reconciliación periódica, polling y replay.",
+    "defense_line": "No confío solo en webhooks; reconcilio contra GitHub como red de seguridad."
+  },
+  {
+    "id": "R013",
+    "risk": "Adapters vistos como portabilidad completa.",
+    "impact": "Medio",
+    "why_it_matters": "Un adapter no puede inventar capacidades que el runtime no ofrece.",
+    "mitigation": "Distinguir Orchestrated Mode y Observed Mode.",
+    "defense_line": "Adapters encapsulan capacidades; no las crean."
+  },
+  {
+    "id": "R014",
+    "risk": "Modo degradado sin run record mínimo suficiente.",
+    "impact": "Alto",
+    "why_it_matters": "Sin campos mínimos no hay audit trail ni atribución de coste/persona/tarea.",
+    "mitigation": "Schema obligatorio, estado quarantined y bloqueo/review en zonas críticas.",
+    "defense_line": "Modo degradado no significa sin control."
+  },
+  {
+    "id": "R015",
+    "risk": "Drift detection demasiado ruidoso.",
+    "impact": "Medio",
+    "why_it_matters": "planned_files vs touched_files puede generar falsos positivos con formatters, generated files o refactors.",
+    "mitigation": "Drift score con tolerancias, allowlists, globs y bloqueos por rutas críticas.",
+    "defense_line": "Drift no es binario; se gobierna por riesgo."
+  },
+  {
+    "id": "R016",
+    "risk": "Coste por tarea no reconciliado contra factura real.",
+    "impact": "Medio",
+    "why_it_matters": "Estimaciones o imputaciones pueden no cuadrar con coste real del proveedor.",
+    "mitigation": "Monthly cost closing y clasificación estimated/imputed/measured.",
+    "defense_line": "No presento coste imputado como medido."
+  }
+]

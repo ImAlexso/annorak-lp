@@ -1,0 +1,212 @@
+[
+  {
+    "id": "Q001",
+    "question": "¿Qué diferencia esto de usar GitHub + Cursor manualmente?",
+    "answer": "GitHub + Cursor manualmente puede servir para una persona, pero no garantiza contexto compartido, planes versionados, run records, budgets, audit trail, detección de drift ni coste atribuible por tarea o proyecto.",
+    "key_message": "No sustituyo GitHub ni Cursor. Los convierto en parte de un proceso gobernado."
+  },
+  {
+    "id": "Q002",
+    "question": "¿Qué pasa si Cursor no permite exportar sesiones?",
+    "answer": "No dependo de exportar sesiones. Persisto estado reconstruible: plan aprobado, base_commit, contexto usado, decisiones explícitas, archivos tocados, tests ejecutados, errores, riesgos y siguiente paso.",
+    "key_message": "No porto la memoria interna del agente. Hago su trabajo reconstruible."
+  },
+  {
+    "id": "Q003",
+    "question": "¿Eso sustituye el reasoning interno del agente?",
+    "answer": "No. Capturo evidencia operacional: inputs relevantes, contexto seleccionado, plan, decisiones explícitas, diff, tests, resultado, coste y riesgos. No prometo capturar chain-of-thought privada.",
+    "key_message": "Para handoff y auditoría de proceso, la evidencia operacional es más estable que depender de memoria privada."
+  },
+  {
+    "id": "Q004",
+    "question": "¿Qué pasa si Cursor no da tokens por tarea?",
+    "answer": "El Token Ledger usa niveles de confianza: estimated, billing_correlated, runtime_measured y gateway_measured. Si no hay granularidad fina, se empieza con estimación y metadata obligatoria.",
+    "key_message": "No prometo precisión donde la fuente no existe."
+  },
+  {
+    "id": "Q005",
+    "question": "¿Cómo funcionaría un gateway BYOK?",
+    "answer": "Solo como fase avanzada. El runtime usaría una clave o endpoint controlado por Annorak. El gateway mediría tokens, aplicaría budgets, registraría coste y reenviaría al proveedor. No asumo que sea viable para todas las funciones de Cursor sin validación.",
+    "key_message": "Gateway es opción de control fuerte, no requisito inicial."
+  },
+  {
+    "id": "Q006",
+    "question": "¿El Integration Assistant resuelve conflictos?",
+    "answer": "No. Detecta PRs solapadas, revisa run records, compara diffs, revisa tests, propone orden de merge, marca riesgos y escala a humano en zonas críticas.",
+    "key_message": "Reduce el espacio de revisión; no sustituye el criterio humano."
+  },
+  {
+    "id": "Q007",
+    "question": "¿Las ramas y PRs solucionan conflictos?",
+    "answer": "No. Las ramas y PRs canalizan el conflicto, pero Git solo detecta conflictos textuales. Por eso añado drift checks, planned_files vs touched_files, static analysis, tests afectados y revisión humana en zonas críticas.",
+    "key_message": "No prometo eliminar conflictos; prometo detectarlos antes y gestionarlos mejor."
+  },
+  {
+    "id": "Q008",
+    "question": "¿Qué es drift?",
+    "answer": "Drift es la diferencia entre el contexto sobre el que el agente planificó y el estado actual del repo. Si main cambia desde el base_commit y afecta al módulo trabajado, el plan puede quedar desactualizado.",
+    "key_message": "El plan debe revalidarse si cambia el contexto base."
+  },
+  {
+    "id": "Q009",
+    "question": "¿Qué es drift invisible?",
+    "answer": "Es un cambio no previsto que no genera conflicto textual evidente pero puede afectar funcionalidad: refactors no declarados, cambios de imports, dependencias nuevas, contratos internos modificados o code smells.",
+    "key_message": "Se detecta con planned vs touched files, static analysis, tests afectados y revisión de dependencias."
+  },
+  {
+    "id": "Q010",
+    "question": "¿No es demasiada burocracia?",
+    "answer": "No si la governance es adaptable. Documentación usa flujo ligero; bugs pequeños usan plan breve; lógica de negocio requiere plan y tests; auth, seguridad o infra requieren aprobación fuerte.",
+    "key_message": "No aplico el mismo proceso a un README que a autenticación."
+  },
+  {
+    "id": "Q011",
+    "question": "¿Por qué GitHub y base de datos?",
+    "answer": "GitHub guarda conocimiento versionable: código, planes, decisions, rules, skills, PRs, diffs y checks. La base de datos guarda estado operativo: ejecuciones, costes, métricas, solapes, budgets y dashboards.",
+    "key_message": "GitHub para historia y revisión; DB para operación y métricas."
+  },
+  {
+    "id": "Q012",
+    "question": "¿Qué pasa si falla un adapter?",
+    "answer": "El sistema entra en modo degradado. Si falla Cursor, trabajo manual con run record mínimo. Si falla usage, coste estimated. Si falla Integration Assistant, checklist manual de solape/drift.",
+    "key_message": "Se pierde automatización, no proceso ni trazabilidad mínima."
+  },
+  {
+    "id": "Q013",
+    "question": "¿Qué componente es imprescindible?",
+    "answer": "El núcleo mínimo es Template Registry, plan-first workflow, run record, GitHub PR flow y Token Ledger con confidence_level.",
+    "key_message": "Lo demás puede madurar por fases."
+  },
+  {
+    "id": "Q014",
+    "question": "¿Por qué no guardar todo en GitHub?",
+    "answer": "Porque GitHub no es ideal para métricas operativas, locks activos, presupuestos, alertas, dashboards o agregados de coste. Es mejor para artefactos versionables.",
+    "key_message": "No todo estado vivo debe versionarse en Git."
+  },
+  {
+    "id": "Q015",
+    "question": "¿Por qué no guardar todo en base de datos?",
+    "answer": "Porque perderíamos ramas, PRs, diffs, reviews y auditoría técnica natural de GitHub. Los artefactos que afectan al proyecto deben versionarse junto al repo.",
+    "key_message": "La DB no debe reemplazar a GitHub."
+  },
+  {
+    "id": "Q016",
+    "question": "¿Cómo haces rollback?",
+    "answer": "Con PRs y Git como base: revert PR, rollback plan en cambios críticos, incident record si rompe CI/main, forced human review y replan obligatorio si drift alto.",
+    "key_message": "No evito todos los fallos; hago que sean recuperables y auditables."
+  },
+  {
+    "id": "Q017",
+    "question": "¿Quién mantiene plantillas y skills?",
+    "answer": "Cada plantilla debe tener owner, versión, estado de madurez y métricas de uso. Las métricas de coste, drift, errores y PRs rechazadas alimentan revisiones periódicas.",
+    "key_message": "Las plantillas son activos vivos, no carpetas estáticas."
+  },
+  {
+    "id": "Q018",
+    "question": "¿Cómo sabes que una plantilla es buena?",
+    "answer": "Por métricas: bajo coste medio por tarea, pocos drift warnings, pocos archivos fuera de plan, menor tiempo de onboarding, menos PRs rechazadas y menos conflictos por módulo.",
+    "key_message": "La calidad de plantilla se mide por uso real."
+  },
+  {
+    "id": "Q019",
+    "question": "¿Cómo se evita que repo-map quede obsoleto?",
+    "answer": "Con validación automática: generación en CI, check de repo-map, advertencias si cambian módulos críticos, notificación a owner y required check si cambia estructura sensible.",
+    "key_message": "No se deja a disciplina manual."
+  },
+  {
+    "id": "Q020",
+    "question": "¿Por qué context discovery y no solo RAG?",
+    "answer": "Porque el código tiene estructura. Para código uso rutas, símbolos, imports, dependencias, tests y CODEOWNERS. RAG lo dejo como apoyo para documentación, decisiones históricas y contexto textual.",
+    "key_message": "Para código, recuperación determinista y análisis estructural; para texto, RAG como apoyo."
+  },
+  {
+    "id": "Q021",
+    "question": "¿Cómo escalas con muchos agentes?",
+    "answer": "No dejando que todos trabajen libremente. Se escala con tareas pequeñas, branches cortas, base_commit, detección de solapes, cola de integración, governance por riesgo y límites por módulo.",
+    "key_message": "Escalar agentes exige controlar concurrencia, riesgo y coste."
+  },
+  {
+    "id": "Q022",
+    "question": "¿Qué pasa si hay colas largas de integración?",
+    "answer": "Se prioriza por riesgo, impacto y dependencia. PRs de bajo riesgo entran rápido; PRs solapadas entran en cola; PRs críticas requieren revisión reforzada; PRs con drift alto requieren replan.",
+    "key_message": "La cola no es FIFO simple; se prioriza por riesgo e impacto."
+  },
+  {
+    "id": "Q023",
+    "question": "¿Cómo controlas el coste antes de que se dispare?",
+    "answer": "Con Budget Guard: budget por proyecto y tarea, alerta al 70%, aprobación extra al 90%, bloqueo o escalado al 100%, límite de reintentos, límite de contexto y política de modelo por riesgo.",
+    "key_message": "El coste no solo se mide; condiciona ejecución."
+  },
+  {
+    "id": "Q024",
+    "question": "¿Qué pasa si los proveedores cambian precios?",
+    "answer": "El Token Ledger usa una tabla de precios por provider/model con validez temporal. Permite atribuir coste por periodo, comparar modelos y mantener histórico.",
+    "key_message": "El sistema es proveedor-agnóstico."
+  },
+  {
+    "id": "Q025",
+    "question": "¿Cuál es el mayor riesgo de tu propuesta?",
+    "answer": "Prometer más integración de la que Cursor permite. Por eso diseño con adapters, modos degradados, estado reconstruible y confidence_level en costes.",
+    "key_message": "El diseño asume incertidumbre técnica y la gestiona."
+  },
+  {
+    "id": "Q026",
+    "question": "¿No estás convirtiendo GitHub en un data lake de telemetría?",
+    "answer": "No. .agent-workspace es pointers-only. GitHub guarda planes, decisiones y punteros verificables. Run records crudos, sesiones, snapshots, drift raw y coste viven en DB/Object Store.",
+    "key_message": "GitHub guarda artefactos versionables; la DB guarda operación viva."
+  },
+  {
+    "id": "Q027",
+    "question": "¿Cómo sincronizas GitHub y la DB?",
+    "answer": "Con webhooks persistidos mediante inbox pattern, idempotencia por delivery_id, event log, reconciliación periódica contra GitHub API, polling de respaldo y replay.",
+    "key_message": "El webhook acelera; la reconciliación garantiza."
+  },
+  {
+    "id": "Q028",
+    "question": "¿Un adapter garantiza que puedes cambiar Cursor por otro runtime?",
+    "answer": "No. Un adapter encapsula integración, pero no inventa capacidades. Si falta headless, usage o export, el modelo operativo degrada a observado o estimated.",
+    "key_message": "Adapters encapsulan capacidades; no las crean."
+  },
+  {
+    "id": "Q029",
+    "question": "¿Qué es el modo observado?",
+    "answer": "Es cuando el runtime no permite orquestación programática completa. El humano dispara el agente y la plataforma observa GitHub, PRs, checks, run record mínimo y coste estimado/imputado.",
+    "key_message": "Si no puedo orquestar, observo y mantengo trazabilidad mínima."
+  },
+  {
+    "id": "Q030",
+    "question": "¿Qué campos mínimos exige un run record?",
+    "answer": "run_id, task_id, user_id, agent_profile_id, runtime_id, model_id, provider_id, repo, base_sha, started_at, status, mode y plan_ref.",
+    "key_message": "Sin metadata mínima no hay atribución ni auditabilidad."
+  },
+  {
+    "id": "Q031",
+    "question": "¿Qué pasa si falta metadata mínima?",
+    "answer": "El run queda quarantined. No entra en métricas definitivas ni coste medido y puede bloquear merge si afecta a zonas críticas, salvo override humano justificado.",
+    "key_message": "Modo degradado no significa sin control."
+  },
+  {
+    "id": "Q032",
+    "question": "¿Qué diferencia hay entre agent_id y agent_profile_id?",
+    "answer": "agent_profile_id es la configuración versionada: prompt, tools y policy. agent_id es la instancia lógica/efímera de agente en una ejecución concreta.",
+    "key_message": "Perfil versiona configuración; agent_id identifica instancia."
+  },
+  {
+    "id": "Q033",
+    "question": "¿Cómo evitas que drift detection genere ruido?",
+    "answer": "Con tolerancias, allowlists, globs, generated files permitidos, formatters tolerados, scoring por riesgo y bloqueo solo en rutas críticas o cambios no autorizados.",
+    "key_message": "Drift no es binario; se gobierna por riesgo."
+  },
+  {
+    "id": "Q034",
+    "question": "¿Cómo priorizas la cola de integración?",
+    "answer": "No uso FIFO simple. Priorizo por risk_score, SLO restante, tier de cliente, criticidad del módulo, dependencias y aging para evitar starvation.",
+    "key_message": "Gobernar concurrencia es priorizar explícitamente."
+  },
+  {
+    "id": "Q035",
+    "question": "¿Cómo defiendes coste por tarea si no hay usage granular?",
+    "answer": "Distingo coste macro fiable, coste estimado, coste imputado y coste medido. Nunca presento imputado como medido y reconcilio mensualmente contra factura real.",
+    "key_message": "El coste exacto por tarea solo existe si la fuente da granularidad."
+  }
+]
